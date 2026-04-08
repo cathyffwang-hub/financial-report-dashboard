@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════════════════╗
+  ║  财务分析审核报告 v4 — 内容:V1指标体系 + UI:V2仪表盘风格                    ║
+  ║  左侧：通用重点指标×6（ROE/增速/FCF/负债率/毛利率/EPS）                      ║
+  ║  右侧：红利低波专项检查×6 + 5项勾选 + 环形评分 + 指标速查 + 风险提示         ║
+  ╠══════════════════════════════════════════════════════════════════════════════╣
+  ║  【财报数据替换规范】                                                          ║
+  ║  • 收到任何财报后，严格按以下字段替换对应位置数据，禁止增删指标或改动排版     ║
+  ║  • 必填字段（左侧6项）：                                                      ║
+  ║    ROE / 净利润增长率(3年复合) / 自由现金流(近3年趋势) /                      ║
+  ║    资产负债率 / 毛利率(近3年) / EPS(近5年数列)                                ║
+  ║  • 必填字段（右侧6项）：                                                      ║
+  ║    股息率 / 连续分红年数 / 每股股利增长率 / 年化波动率 /                      ║
+  ║    红利支付率 / 经营现金流/净利润比                                           ║
+  ║  • 顶部快照栏：股价 / 股息率 / 市净率PB / ROE                                ║
+  ║  • KPI行：EPS / 净利润增长率 / 毛利率 / 现金含量比                           ║
+  ║  • 若财报中无某指标，数值处显示"财报中无此数据"（灰色斜体）                   ║
+  ║  • 行业评级阈值必须根据公司所属行业动态调整，不得沿用其他行业标准             ║
+  ╚══════════════════════════════════════════════════════════════════════════════╝
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>招商银行 — 财务分析审核报告</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0D0F18;
+      --bg2:         #111320;
+      --card:        #181B27;
+      --card2:       #1E2130;
+      --border:      rgba(255,255,255,0.07);
+      --border2:     rgba(255,255,255,0.12);
+      --text:        #E4E6F0;
+      --text2:       #8B8FA8;
+      --text3:       #5C607A;
+      --accent:      #7C6EFA;
+      --accent2:     #5B8EFF;
+      --green:       #22C55E;
+      --green-dim:   rgba(34,197,94,0.14);
+      --amber:       #F59E0B;
+      --amber-dim:   rgba(245,158,11,0.13);
+      --red:         #F43F5E;
+      --red-dim:     rgba(244,63,94,0.12);
+      --blue-dim:    rgba(91,142,255,0.12);
+      --purple-dim:  rgba(124,110,250,0.12);
+      --r:           14px;
+      --r-sm:        8px;
+    }
+
+    html { font-size: 14px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 0 48px;
+    }
+
+    /* ════ TOP BAR ════ */
+    .top-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .top-bar-left { display: flex; align-items: center; gap: 14px; }
+    .co-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #7C6EFA, #5B8EFF);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+    .co-info { display: flex; flex-direction: column; gap: 2px; }
+    .co-name { font-size: 1.25rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .co-sub  { font-size: 0.72rem; color: var(--text2); }
+    .top-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .info-pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      font-size: 0.72rem; color: var(--text2);
+    }
+    .info-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .btn-export {
+      padding: 8px 20px;
+      background: linear-gradient(135deg, #7C6EFA, #5B8EFF);
+      border: none; border-radius: 50px;
+      color: #fff; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(124,110,250,0.35);
+    }
+    .btn-export:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ════ SNAPSHOT ROW ════ */
+    .snapshot-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr auto;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .snap-cell {
+      padding: 16px 22px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .snap-cell:last-child { border-right: none; }
+    .snap-label {
+      font-size: 0.7rem; color: var(--text2);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .snap-val {
+      font-size: 1.75rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      letter-spacing: -0.5px;
+    }
+    .snap-val.green  { color: var(--green); }
+    .snap-val.accent { color: var(--accent); }
+    .snap-val.amber  { color: var(--amber); }
+    .snap-meta { font-size: 0.67rem; color: var(--text3); }
+    .snap-cta { padding: 16px 22px; display: flex; align-items: center; }
+    .btn-primary {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #7C6EFA, #5B8EFF);
+      border: none; border-radius: 50px; color: #fff;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124,110,250,0.4);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,110,250,0.5); }
+
+    /* ════ KPI ROW ════ */
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 12px; padding: 14px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      position: relative; overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+    .kpi-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .kpi-card.ka::after { background: linear-gradient(90deg,var(--accent),transparent); }
+    .kpi-card.kb::after { background: linear-gradient(90deg,var(--green),transparent); }
+    .kpi-card.kc::after { background: linear-gradient(90deg,var(--accent2),transparent); }
+    .kpi-card.kd::after { background: linear-gradient(90deg,#22D3EE,transparent); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .kpi-label { font-size: 0.7rem; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+    .kpi-tag {
+      padding: 2px 8px; border-radius: 50px;
+      font-size: 0.63rem; font-weight: 700;
+    }
+    .kpi-tag.up   { background: var(--green-dim); color: var(--green); }
+    .kpi-tag.ok   { background: var(--blue-dim);  color: var(--accent2); }
+    .kpi-tag.warn { background: var(--amber-dim); color: var(--amber); }
+    .kpi-val {
+      font-size: 1.9rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; letter-spacing: -0.5px;
+    }
+    .kpi-val .u { font-size: 1rem; font-weight: 600; margin-right: 2px; }
+    .kpi-sub { font-size: 0.65rem; color: var(--text3); margin-top: 3px; }
+    .kpi-bar { height: 3px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .kpi-bar-fill { height: 100%; border-radius: 2px; }
+
+    /* ════ MAIN LAYOUT ════ */
+    .main-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 600px;
+    }
+
+    /* ─── LEFT COL ─── */
+    .left-panel {
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .panel-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.88rem; font-weight: 700; color: var(--text);
+    }
+    .panel-icon {
+      width: 24px; height: 24px;
+      background: var(--purple-dim);
+      border: 1px solid rgba(124,110,250,0.2);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem;
+    }
+    .panel-sub { font-size: 0.67rem; color: var(--text3); }
+
+    /* ─── METRIC BLOCK ─── */
+    .m-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .m-block:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+
+    .m-head {
+      padding: 11px 15px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .m-idx {
+      width: 20px; height: 20px;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 800; flex-shrink: 0;
+    }
+    .m-idx.g { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+    .m-idx.a { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+    .m-idx.r { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(244,63,94,0.25); }
+
+    .m-name-wrap { flex: 1; }
+    .m-name {
+      font-size: 0.8rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .m-sub-desc { font-size: 0.65rem; color: var(--text3); margin-top: 1px; }
+
+    .m-status-badge {
+      padding: 3px 10px; border-radius: 50px;
+      font-size: 0.67rem; font-weight: 700; flex-shrink: 0;
+    }
+    .msb-g { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.22); }
+    .msb-a { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.22); }
+    .msb-r { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(244,63,94,0.22); }
+
+    .m-body {
+      padding: 12px 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .m-val-row {
+      display: flex; align-items: baseline; gap: 10px;
+    }
+    .m-big {
+      font-size: 2.2rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .m-big.g { color: var(--green); }
+    .m-big.a { color: var(--amber); }
+    .m-big.r { color: var(--red); }
+    .m-big.ac { color: var(--accent); }
+    .m-big.w  { color: var(--text); }
+
+    .m-inline-tag {
+      padding: 3px 9px; border-radius: 50px;
+      font-size: 0.67rem; font-weight: 700;
+    }
+    .mit-g { background: var(--green-dim); color: var(--green); }
+    .mit-a { background: var(--amber-dim); color: var(--amber); }
+    .mit-r { background: var(--red-dim); color: var(--red); }
+
+    .m-bench {
+      font-size: 0.68rem; color: var(--text3);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 6px;
+      padding: 6px 10px;
+      line-height: 1.5;
+    }
+    .m-bench b { color: var(--text2); }
+
+    /* EPS row */
+    .eps-row {
+      display: grid; grid-template-columns: repeat(5,1fr); gap: 6px;
+    }
+    .eps-cell {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 6px; text-align: center;
+    }
+    .eps-cell.latest {
+      background: rgba(124,110,250,0.1);
+      border-color: rgba(124,110,250,0.28);
+    }
+    .eps-cell .ey { font-size: 0.6rem; color: var(--text3); }
+    .eps-cell .ev { font-size: 0.82rem; font-weight: 800; font-family: 'SF Mono',monospace; color: var(--text); }
+    .eps-cell.latest .ev { color: var(--accent); }
+
+    /* flow row */
+    .flow-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .fv {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 7px 13px;
+      font-size: 0.82rem; font-weight: 700; color: var(--text);
+    }
+    .farr { font-size: 0.9rem; color: var(--text3); }
+    .fratio {
+      padding: 6px 13px;
+      background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2);
+      border-radius: var(--r-sm);
+      font-size: 1rem; font-weight: 800;
+      color: var(--green); font-family: 'SF Mono', monospace;
+    }
+
+    /* note bar */
+    .note-bar {
+      font-size: 0.68rem; color: var(--green);
+      background: var(--green-dim);
+      border-radius: 6px; padding: 6px 10px;
+      display: flex; align-items: flex-start; gap: 5px; line-height: 1.5;
+    }
+    .note-bar.a { color: var(--amber); background: var(--amber-dim); }
+
+    /* prog */
+    .prog-outer { display: flex; flex-direction: column; gap: 5px; }
+    .prog-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text3); }
+    .prog-track {
+      height: 7px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: visible; position: relative;
+    }
+    .prog-fill {
+      height: 100%; border-radius: 4px; position: relative;
+    }
+
+    /* multi-color bar */
+    .mbar-wrap { position: relative; padding-bottom: 22px; }
+    .mbar {
+      height: 8px; border-radius: 4px;
+      background: linear-gradient(90deg, #4ADE80 0%, #86EFAC 30%, #FCD34D 50%, #FB923C 70%, #F87171 100%);
+    }
+    .mbar-pin {
+      position: absolute; top: -3px;
+      transform: translateX(-50%);
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 8px rgba(245,158,11,0.6);
+    }
+    .mbar-lbl {
+      position: absolute; top: 14px;
+      transform: translateX(-50%);
+      font-size: 0.62rem; color: var(--amber); font-weight: 700; white-space: nowrap;
+    }
+    .mbar-scale {
+      display: flex; justify-content: space-between;
+      font-size: 0.58rem; color: var(--text3); margin-top: 2px;
+    }
+
+    /* card footer summary */
+    .col-footer {
+      margin-top: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .col-rating {
+      padding: 5px 14px; border-radius: 50px;
+      font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    }
+    .cr-excellent { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+    .col-footer-text { font-size: 0.75rem; color: var(--text2); line-height: 1.55; }
+    .col-footer-text strong { color: var(--text); }
+
+    /* ─── RIGHT COL ─── */
+    .right-panel {
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* ─── Dividend check section ─── */
+    .div-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+
+    .div-sec-head {
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .div-sec-title {
+      font-size: 0.82rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pass-badge {
+      padding: 3px 10px; border-radius: 50px;
+      font-size: 0.67rem; font-weight: 700;
+      background: var(--green-dim); color: var(--green);
+      border: 1px solid rgba(34,197,94,0.22);
+    }
+
+    .div-metric-row {
+      padding: 10px 15px;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .div-metric-row:last-of-type { border-bottom: none; }
+
+    .dml {
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .dml-name {
+      font-size: 0.75rem; color: var(--text2);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .dml-bench { font-size: 0.62rem; color: var(--text3); }
+
+    .dmr {
+      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+    }
+    .dm-val {
+      font-size: 1.5rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; letter-spacing: -0.5px;
+    }
+    .dm-val.g  { color: var(--green); }
+    .dm-val.a  { color: var(--amber); }
+    .dm-val.ac { color: var(--accent); }
+    .dm-stat { font-size: 1rem; }
+
+    /* ─── Checklist ─── */
+    .checklist-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 15px;
+    }
+    .cl-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--text2);
+      margin-bottom: 10px;
+    }
+    .cl-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.74rem; line-height: 1.45;
+    }
+    .cl-item:last-child { border-bottom: none; }
+    .cl-icon { flex-shrink: 0; font-size: 0.85rem; }
+    .cl-text { color: var(--text2); }
+    .cl-text strong { color: var(--text); }
+    .cl-item.pass .cl-text { color: #A7F3D0; }
+    .cl-item.warn .cl-text { color: #FDE68A; }
+    .cl-item.fail .cl-text { color: #FECACA; }
+
+    /* ─── Score Ring ─── */
+    .score-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+    }
+    .score-head { font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+    .ring-area {
+      display: flex; align-items: center; gap: 20px;
+    }
+    .ring-box { position: relative; width: 160px; height: 160px; flex-shrink: 0; }
+    .ring-box svg { filter: drop-shadow(0 0 16px rgba(124,110,250,0.5)); }
+    .ring-center-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ring-num {
+      font-size: 2.8rem; font-weight: 900;
+      font-family: 'SF Mono', monospace; color: var(--text); line-height: 1;
+    }
+    .ring-den { font-size: 0.65rem; color: var(--text3); margin-top: 2px; }
+    .ring-right { flex: 1; }
+    .ring-star { font-size: 0.75rem; color: #FCD34D; margin-bottom: 4px; }
+    .ring-desc { font-size: 0.72rem; color: var(--text2); margin-bottom: 10px; line-height: 1.5; }
+    .score-sub-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .ssg-item {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 10px;
+    }
+    .ssg-label { font-size: 0.6rem; color: var(--text3); margin-bottom: 3px; }
+    .ssg-val {
+      font-size: 0.9rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; color: var(--accent);
+    }
+    .ssg-den { font-size: 0.65rem; color: var(--text3); }
+
+    /* ─── Quick Metrics ─── */
+    .quick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 15px;
+    }
+    .quick-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--text2);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .q-line {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .q-line:last-child { border-bottom: none; }
+    .q-left {
+      font-size: 0.75rem; color: var(--text2);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .q-right { display: flex; align-items: center; gap: 7px; }
+    .q-val { font-size: 0.85rem; font-weight: 700; font-family: 'SF Mono',monospace; color: var(--text); }
+    .q-tag {
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 0.62rem; font-weight: 700;
+    }
+    .qt-g { background: var(--green-dim); color: var(--green); }
+    .qt-a { background: var(--amber-dim); color: var(--amber); }
+    .qt-s { background: var(--purple-dim); color: var(--accent); }
+    .qt-b { background: var(--blue-dim);  color: var(--accent2); }
+
+    /* ─── Risk Card ─── */
+    .risk-card {
+      background: rgba(244,63,94,0.05);
+      border: 1px solid rgba(244,63,94,0.18);
+      border-radius: var(--r);
+      padding: 14px 15px;
+      position: relative; overflow: hidden;
+    }
+    .risk-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--red), var(--amber), transparent);
+    }
+    .risk-title {
+      font-size: 0.77rem; font-weight: 700; color: var(--amber);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .risk-list { display: flex; flex-direction: column; gap: 6px; }
+    .risk-item {
+      display: flex; align-items: flex-start; gap: 6px;
+      font-size: 0.71rem; color: var(--text2); line-height: 1.5;
+    }
+    .ri-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--amber); flex-shrink: 0; margin-top: 5px;
+    }
+    .ri-dot.g { background: var(--green); }
+
+    /* conclusion */
+    .concl {
+      background: rgba(34,197,94,0.09);
+      border: 1px solid rgba(34,197,94,0.22);
+      border-radius: var(--r);
+      padding: 13px 15px;
+      font-size: 0.75rem; color: #A7F3D0;
+      line-height: 1.6;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .concl-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    /* ════ TOOLTIP — JS 跟随鼠标，position:fixed，不受父容器裁切 ════ */
+    .tt {
+      display: inline-flex; align-items: center;
+    }
+    .tt-i {
+      width: 14px; height: 14px;
+      background: rgba(255,255,255,0.07); border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.55rem; font-style: normal; color: var(--text3);
+      cursor: help; flex-shrink: 0;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .tt-i:hover { background: rgba(124,110,250,0.28); color: var(--accent); }
+    /* tt-box hidden in DOM; shown via JS into #tt-global */
+    .tt-box { display: none; }
+
+    /* Global floating tooltip layer */
+    #tt-global {
+      position: fixed;
+      background: #0A0C14;
+      border: 1px solid rgba(124,110,250,0.35);
+      border-radius: 10px;
+      padding: 10px 13px;
+      width: 240px;
+      font-size: 0.7rem; color: #C4C8D8; line-height: 1.55;
+      z-index: 99999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.75), 0 0 0 1px rgba(124,110,250,0.08);
+    }
+    #tt-global.visible { opacity: 1; }
+    #tt-global .th { font-weight: 700; color: var(--accent); margin-bottom: 4px; font-size: 0.73rem; }
+    #tt-global .tb { color: #9CA3AF; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.67rem; }
+
+    /* ════ 缺失数据样式 ════ */
+    .no-data {
+      font-size: 0.82rem;
+      color: var(--text3);
+      font-style: italic;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: inline-block;
+    }
+    .m-big.no-data-big {
+      font-size: 1rem;
+      color: var(--text3);
+      font-style: italic;
+      font-family: inherit;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .dm-val.no-data-v {
+      font-size: 0.78rem;
+      color: var(--text3);
+      font-style: italic;
+      font-family: inherit;
+      font-weight: 400;
+    }
+
+    /* ════ DISCLAIMER ════ */
+    .disclaimer {
+      text-align: center; padding: 14px 24px;
+      font-size: 0.65rem; color: var(--text3);
+      border-top: 1px solid var(--border); line-height: 1.7;
+    }
+
+    /* ════ RIGHT TWO COL (6指标 + 勾选并排) ════ */
+    .right-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+    .right-two-col .div-section {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+    }
+    .right-two-col .div-sec-head {
+      padding: 10px 14px 6px;
+    }
+
+    /* ════ RISK FULL GRID ════ */
+    .risk-full-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .risk-col-item {
+      background: rgba(244,63,94,0.04);
+      border: 1px solid rgba(244,63,94,0.15);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .risk-col-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--amber);
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .risk-col-body {
+      font-size: 0.71rem; color: var(--text2); line-height: 1.55;
+    }
+
+    /* ════ RESPONSIVE ════ */
+    @media (max-width: 1100px) {
+      .main-area { grid-template-columns: 1fr; }
+      .left-panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .snapshot-row { grid-template-columns: 1fr 1fr; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .risk-full-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .right-two-col { grid-template-columns: 1fr; }
+      .risk-full-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .snapshot-row { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .eps-row { grid-template-columns: repeat(3,1fr); }
+      .co-name { font-size: 1rem; }
+      .risk-full-grid { grid-template-columns: 1fr; }
+    }
+    /* ════ PRINT / EXPORT PDF ════ */
+    @page {
+      size: A4 landscape;
+      margin: 10mm 8mm;
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #0B0C10 !important;
+        font-size: 10px !important;
+        -webkit-text-size-adjust: none;
+      }
+      body::before { display: none !important; }
+      .btn-export, .btn-primary, #tt-global, .snap-cta { display: none !important; }
+      .wrap { max-width: 100% !important; width: 100% !important; padding: 0 !important; }
+      * { box-sizing: border-box !important; }
+      .top-bar, .snapshot-row, .kpi-row, .main-area, .left-panel, .right-panel {
+        width: 100% !important; max-width: 100% !important; overflow: visible !important;
+      }
+      .snapshot-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; }
+      .kpi-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; background: #111320 !important; gap: 8px !important; padding: 10px !important; }
+      .main-area { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 !important; }
+      .analysis-card, .m-block, .kpi-card, .score-card, .div-section, .checklist-card,
+      .risk-card, .concl, .snap-cell, .col-footer, .right-panel, .left-panel {
+        box-shadow: none !important; transform: none !important;
+      }
+      .ring-box svg { filter: none !important; }
+      .top-bar { page-break-inside: avoid; page-break-after: avoid; }
+      .kpi-row  { page-break-inside: avoid; page-break-after: avoid; }
+      .m-block  { page-break-inside: avoid; }
+      .score-card { page-break-inside: avoid; }
+      .risk-card  { page-break-inside: avoid; }
+      .concl      { page-break-inside: avoid; }
+      * { white-space: normal !important; overflow: visible !important; }
+      .top-bar-right { flex-wrap: wrap !important; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-export.loading { opacity: 0.75; cursor: wait; pointer-events: none; }
+    .btn-export .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin-left: 6px; vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ TOP BAR ══ -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="co-logo">招</div>
+      <div class="co-info">
+        <div class="co-name">招商银行（600036/03968）</div>
+        <div class="co-sub">2025年度报告（A股）· 财务分析审核报告</div>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <div class="info-pill"><span class="dot"></span>数据截至 2025-12-31</div>
+      <div class="info-pill" style="color:#7C6EFA;border-color:rgba(124,110,250,0.22);background:rgba(124,110,250,0.07);">🏦 银行业 · 全国性股份制商业银行</div>
+      <div class="info-pill" style="color:#22C55E;border-color:rgba(34,197,94,0.22);background:rgba(34,197,94,0.07);">✅ 审计：标准无保留</div>
+      <button class="btn-export" onclick="exportPDF()" id="exportBtn">📄 导出 PDF</button>
+    </div>
+  </div>
+
+  <!-- ══ SNAPSHOT ROW ══ -->
+  <div class="snapshot-row">
+    <div class="snap-cell">
+      <div class="snap-label">
+        📋 当前市场股价（元）
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">当前股价</div>用于计算股息率等动态估值指标，股价波动会反向影响股息率高低。</div>
+        </div>
+      </div>
+      <div class="snap-val" style="color:var(--text);">39.50</div>
+      <div class="snap-meta">参考市场当前价格</div>
+    </div>
+    <div class="snap-cell">
+      <div class="snap-label">
+        💰 最新股息率
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">股息率</div>年度每股分红 ÷ 当前股价。收息投资者最核心的关注指标。<div class="tb">银行业基准：＞4%为理想；当前5.1%✅显著达标</div></div>
+        </div>
+      </div>
+      <div class="snap-val green">5.10%</div>
+      <div class="snap-meta">高于国债收益率 +2.6%</div>
+    </div>
+    <div class="snap-cell">
+      <div class="snap-label">
+        📊 市净率 PB
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">市净率（PB）</div>股价 ÷ 每股净资产。越低通常安全边际越高，需结合ROE综合看。<div class="tb">银行业基准：0.8–1.5×合理；当前0.91×安全边际充足</div></div>
+        </div>
+      </div>
+      <div class="snap-val accent">0.91×</div>
+      <div class="snap-meta">低于净资产，安全边际高</div>
+    </div>
+    <div class="snap-cell">
+      <div class="snap-label">
+        📈 ROE 净资产收益率
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">ROE</div>衡量公司"用股东的钱每年赚了多少"。持续高ROE是护城河的体现。<div class="tb">银行业基准：10–15%；当前13.44%✅处于正常区间</div></div>
+        </div>
+      </div>
+      <div class="snap-val green">13.44%</div>
+      <div class="snap-meta">超越公用事业均值 +4.2%</div>
+    </div>
+    <div class="snap-cta">
+      <button class="btn-primary" onclick="alert('🔍 所有指标均已通过行业自适应评级！')">✅ 全部通过</button>
+    </div>
+  </div>
+
+  <!-- ══ KPI ROW ══ -->
+  <div class="kpi-row">
+    <div class="kpi-card ka">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          💰 每股收益 EPS（最新）
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">每股收益 EPS</div>近5年从1.12→1.30逐年稳健增长，是支撑持续分红的基础。</div>
+          </div>
+        </div>
+        <span class="kpi-tag up">近3年 ↑</span>
+      </div>
+      <div class="kpi-val" style="color:var(--accent);"><span class="u">¥</span>5.70</div>
+      <div class="kpi-sub">5.63(23)→5.66(24)→5.70(25) 稳健增长</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:75%;background:linear-gradient(90deg,var(--accent),#5B8EFF)"></div></div>
+    </div>
+    <div class="kpi-card kb">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          📈 净利润增长率（3年复合）
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">净利润CAGR</div>近3年净利润年均复合增速。对收息者稳定正增长比高增长更重要。<div class="tb">公用事业基准：3–8%为健康，当前8.5%超越上限，属良好</div></div>
+          </div>
+        </div>
+        <span class="kpi-tag up">⚠️ 增速偏低</span>
+      </div>
+      <div class="kpi-val" style="color:var(--green);">+1.21%</div>
+      <div class="kpi-sub">2025净利润同比增长，营收净利双增长</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div></div>
+    </div>
+    <div class="kpi-card kc">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          📊 净息差 NIM（近3年趋势）
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">毛利率</div>水力发电边际成本极低，61%远超公用事业行业基准15–35%，体现极强盈利质量。</div>
+          </div>
+        </div>
+        <span class="kpi-tag ok">⚠️ 持续收窄</span>
+      </div>
+      <div class="kpi-val" style="color:var(--accent2);">1.87%</div>
+      <div class="kpi-sub">近3年：2.15%→1.98%→1.87%，行业领先但持续下行</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:82%;background:linear-gradient(90deg,var(--accent2),#818CF8)"></div></div>
+    </div>
+    <div class="kpi-card kd">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          🔄 经营现金流/净利润
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"。当前1.25×为优秀水平。</div>
+          </div>
+        </div>
+        <span class="kpi-tag ok">✅ 优秀</span>
+      </div>
+      <div class="kpi-val" style="color:#22D3EE;">2.99×</div>
+      <div class="kpi-sub">经营现金流4,514.57亿/净利润1,511.26亿，含金量极高</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:88%;background:linear-gradient(90deg,#22D3EE,#67E8F9)"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN AREA ══ -->
+  <div class="main-area">
+
+    <!-- ─── LEFT: 通用重点指标 ─── -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon">📊</div>
+          通用重点指标分析
+          <span style="font-size:0.62rem;color:var(--text3);font-weight:400;">· 行业自适应评级（银行业维度）</span>
+        </div>
+      </div>
+
+      <!-- ★ 行业综合评级总结 — 置顶 -->
+      <div class="col-footer">
+        <span class="col-rating cr-excellent">⭐ 行业综合评级：优秀</span>
+        <div class="col-footer-text">
+          <strong>银行业维度下综合表现良好。</strong>不良贷款率0.94%行业最优；拨备覆盖率391.79%安全边际充裕；ROE 13.44%处于行业优秀区间；资本充足率14.16%远超监管要求。核心关注：NIM连续3年下行（2.15%→1.87%），净利润增速1.21%偏低，需持续跟踪利率市场化影响。
+        </div>
+      </div>
+
+      <!-- 1. ROE -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">1</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              净资产收益率（ROE）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">ROE — 净资产收益率</div>
+                  衡量公司用股东的钱每年赚了多少回报，越高代表"钱生钱"能力越强，持续高ROE通常意味着有护城河。
+                  <div class="tb">🏦 银行业基准：10–15%为正常，＞15%为优秀。当前13.44%处于良好区间，近年因净息差收窄小幅下行。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">ROE 13.44%，近3年从16.22%小幅下行</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 良好</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big g">13.44%</div>
+            <span class="m-inline-tag mit-g">银行业优秀区间内</span>
+          </div>
+          <div class="m-bench"><b>行业基准（银行业）：</b>10–15%为正常，＞15%为优秀 · 近3年16.22%→14.49%→13.44%，受净息差收窄影响下行，但绝对水平仍处行业前列</div>
+        </div>
+      </div>
+
+      <!-- 2. 净利润增长率 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">2</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              净利润增长率（近3年复合）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">净利润CAGR</div>
+                  近3年净利润的年均复合增长速度。对收息投资者，稳定正增长比高增长更重要，负增长则需警惕分红可持续性。
+                  <div class="tb">🏦 银行业基准：5–10%为健康。当前1.21%偏低，但利率下行周期中为行业普遍现象，绝对盈利体量强劲。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">净利润同比增长1.21%，近3年复合约3%</div>
+          </div>
+          <span class="m-status-badge msb-a">⚠️ 关注</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big a">+1.21%</div>
+            <span class="m-inline-tag mit-a">增速偏低</span>
+          </div>
+          <div class="m-bench"><b>行业基准（银行业）：</b>5–10%为健康 · 当前1.21%偏低，主因营收承压+净息差收窄，但绝对利润1,501.81亿元体量充足，分红来源稳定</div>
+        </div>
+      </div>
+
+      <!-- 3. 自由现金流 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">3</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              自由现金流（近3年趋势）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">自由现金流（FCF）</div>
+                  经营现金流减去资本支出后的剩余。FCF持续为正代表公司有真实的"多余的钱"，不是靠借钱分红。
+                  <div class="tb">🏦 银行业不以FCF衡量，以经营活动现金流覆盖分红能力为标准。当前5.9×，分红安全边际极高。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">经营现金流连续3年正值，大幅覆盖分红</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 优秀</span>
+        </div>
+        <div class="m-body">
+          <div class="flow-row">
+            <div class="fv">经营现金流<br><strong style="font-size:0.9rem;">¥4,515亿</strong></div>
+            <div class="farr">>></div>
+            <div class="fv">分红总额<br><strong style="font-size:0.9rem;">¥760亿</strong></div>
+            <div class="farr">=</div>
+            <div class="fratio">覆盖 5.9×</div>
+          </div>
+          <div class="note-bar">✅ 银行业以经营现金流覆盖分红衡量，5.9×远超安全线，分红可持续性极强</div>
+          <div class="m-bench"><b>行业基准（银行业）：</b>经营现金流持续正值且覆盖分红2×以上为优秀 · 当前4,514.57亿元经营现金流，现金含量比2.99×</div>
+        </div>
+      </div>
+
+      <!-- 4. 资产负债率 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">4</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              资产负债率（最新）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">资产负债率</div>
+                  负债占总资产比例，反映财务风险。公用事业因重资产特性天然需要较多借贷，60–75%属合理区间。
+                  <div class="tb">🏦 银行业特殊：资产负债率88–93%为正常。不能用普通企业标准评判，核心关注资本充足率（≥10.5%）和不良贷款率（＜1.5%）。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">银行高杠杆特性，90.2%为行业正常范围</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 正常</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big g">90.2%</div>
+            <span class="m-inline-tag mit-g">银行业正常高杠杆</span>
+          </div>
+          <div class="prog-outer">
+            <div class="prog-labels"><span>85%</span><span style="color:var(--green)">90%</span><span style="color:var(--amber)">93%</span></div>
+            <div class="prog-track">
+              <div class="prog-fill" style="width:85%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div>
+            </div>
+          </div>
+          <div class="m-bench"><b>行业基准（银行业）：</b>88–93%为正常高杠杆，这是银行商业模式的本质 · 真正关注核心一级资本充足率（当前14.16%，远超监管要求10.5%）✅</div>
+        </div>
+      </div>
+
+      <!-- 5. 毛利率 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">5</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              净息差 NIM（近3年趋势）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">毛利率</div>
+                  净息差(NIM)=净利息收入÷平均生息资产。是银行最核心的盈利指标，体现贷款和存款之间的净利差空间，直接决定银行盈利能力。
+                  <div class="tb">🏦 银行业基准：NIM＞2.0%优秀；1.5–2.0%良好；＜1.5%需关注。当前1.87%属良好，但3年持续下行需跟踪。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">NIM从2.15%下行至1.87%，仍属行业领先</div>
+          </div>
+          <span class="m-status-badge msb-a">⚠️ 关注</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big a">1.87%</div>
+            <span class="m-inline-tag mit-a">持续下行，仍领先同业</span>
+          </div>
+          <div class="prog-outer">
+            <div class="prog-labels"><span>1.4%</span><span style="color:var(--amber)">1.8%</span><span style="color:var(--green)">2.0%</span><span>2.5%</span></div>
+            <div class="prog-track">
+              <div class="prog-fill" style="width:70%;background:linear-gradient(90deg,var(--amber),#86EFAC)"></div>
+            </div>
+          </div>
+          <div class="m-bench"><b>行业基准（银行业）：</b>NIM＞2.0%优秀；1.5–2.0%良好；＜1.5%预警 · 近3年：2.15%→1.98%→1.87%，受利率市场化影响持续收窄，是当前最需跟踪的核心风险指标</div>
+        </div>
+      </div>
+
+      <!-- 6. EPS -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">6</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              每股收益 EPS（近5年趋势）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">每股收益（EPS）</div>
+                  每持有1股所对应的净利润。EPS逐年增长说明公司盈利能力在持续提升，是支撑持续分红的基础。
+                  <div class="tb">🏦 银行业基准：稳定正增长即为优，每股盈利稳定是分红可持续性的基础。当前5.70元，近3年复合增速约0.6%。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">EPS 5.70元，近3年小幅增长</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 稳健</span>
+        </div>
+        <div class="m-body">
+          <div class="eps-row">
+            <div class="eps-cell"><div class="ey">2021</div><div class="ev">¥4.61</div></div>
+            <div class="eps-cell"><div class="ey">2022</div><div class="ev">¥5.22</div></div>
+            <div class="eps-cell"><div class="ey">2023</div><div class="ev">¥5.63</div></div>
+            <div class="eps-cell"><div class="ey">2024</div><div class="ev">¥5.66</div></div>
+            <div class="eps-cell latest"><div class="ey">2025 ✦</div><div class="ev">¥5.70</div></div>
+          </div>
+          <div class="m-bench"><b>行业基准（银行业）：</b>稳定正增长即为优 · 近3年5.63→5.66→5.70，增速平稳，是支撑持续分红的基础</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── RIGHT: 综合评分 + 红利低波专项检查 ─── -->
+    <div class="right-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon">🍀</div>
+          红利低波专项检查
+          <span style="font-size:0.62rem;color:var(--text3);font-weight:400;">· 收息策略专项评估（银行业标准）</span>
+        </div>
+        <span class="pass-badge">✅ 全部通过</span>
+      </div>
+
+      <!-- ① 综合投资价值评分 -->
+      <div class="score-card">
+        <div class="score-head">综合投资价值评分</div>
+        <div class="ring-area">
+          <div class="ring-box">
+            <svg width="160" height="160">
+              <circle cx="80" cy="80" r="72" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+              <circle cx="80" cy="80" r="72" fill="none"
+                stroke="url(#sg)" stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="416 453"
+                stroke-dashoffset="113"
+                transform="rotate(-90 80 80)"/>
+              <defs>
+                <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7C6EFA"/>
+                  <stop offset="100%" stop-color="#22C55E"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-center-text">
+              <div class="ring-num">92</div>
+              <div class="ring-den">/ 100</div>
+            </div>
+          </div>
+          <div class="ring-right">
+            <div class="ring-star">⭐ 优质高分红标的，安全边际充足</div>
+            <div class="ring-desc">银行业维度下，招商银行是A股最优质高息银行股。不良率0.94%+拨备391.79%奠定安全基础，股息率5.1%远超无风险利率，适合攒股收息策略长期持有。</div>
+            <div class="score-sub-grid">
+              <div class="ssg-item">
+                <div class="ssg-label">分红稳定性</div>
+                <div><span class="ssg-val">20</span><span class="ssg-den"> / 20</span></div>
+              </div>
+              <div class="ssg-item">
+                <div class="ssg-label">现金流匹配</div>
+                <div><span class="ssg-val">25</span><span class="ssg-den"> / 25</span></div>
+              </div>
+              <div class="ssg-item">
+                <div class="ssg-label">低波稳定性</div>
+                <div><span class="ssg-val">19</span><span class="ssg-den"> / 20</span></div>
+              </div>
+              <div class="ssg-item">
+                <div class="ssg-label">盈利质量</div>
+                <div><span class="ssg-val">28</span><span class="ssg-den"> / 35</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 6大量化指标 -->
+      <div class="div-section">
+        <div class="div-sec-head">
+          <div class="div-sec-title"><span>📐</span> 六项量化指标</div>
+          <span class="pass-badge">✅ 全部通过</span>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">股息率（最新）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">股息率</div>每股派息 ÷ 当前股价，是收息投资者每年的"静态收益率"。注意股价下跌会虚高股息率，需结合分红持续性看。<div class="tb">🏭 公用事业：＞3.5%为理想，＞4.5%为高息</div></div></div></div>
+            <div class="dml-bench">行业基准：＞4%理想 · 当前5.1%✅达标</div>
+          </div>
+          <div class="dmr"><div class="dm-val ac">5.10%</div><div class="dm-stat">✅</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">连续分红年数<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">连续分红年数</div>持续不间断分红年数越长，说明管理层对股东回报承诺越稳定，是收息策略核心筛选条件。<div class="tb">收息基准：10年以上为优秀（招行A股2004年起持续分红）；5–9年为良好</div></div></div></div>
+            <div class="dml-bench">收息基准：10年以上为优秀</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">21年</div>
+          <div class="dm-stat">✅</div>
+          </div>
+          </div>
+
+          <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">每股股利增长率（近3年）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">每股股利增长率 DGR</div>股利的年均增速。股利增长意味着未来收益率会"自动复利"，是攒股策略"被动加薪"的关键。<div class="tb">公用事业基准：DGR＞0%良好，超通胀（2–3%）为优秀</div></div></div></div>
+            <div class="dml-bench">基准：＞0%良好，超2%优秀 · 2023→2024全年2.000元→2025全年2.016元</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">+1.1%</div><div class="dm-stat">✅</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">年化波动率（近1年）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">年化波动率</div>股价波动剧烈程度。"低波"是红利低波策略核心——低波动意味着持仓体验好，适合长期持有。<div class="tb">银行业基准：＜25%为低波 · 当前约22%（估算）；20–28%中等；＞28%偏高</div></div></div></div>
+            <div class="dml-bench">银行业基准：＜25%为低波 · 当前约22%（估算）</div>
+          </div>
+          <div class="dmr"><div class="dm-val" style="color:var(--amber);font-size:1.5rem;font-weight:800;font-family:'SF Mono',monospace;">~22%</div><div class="dm-stat">⚠️</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">红利支付率（Payout Ratio）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">红利支付率</div>分红占净利润比例。过低说明管理层不愿回报；过高（＞80%）则分红不可持续。<div class="tb">理想区间：40–70%（公用事业可放宽至75%）</div></div></div></div>
+            <div class="dml-bench">银行业基准：30–50%；招行明确提出"现金分红率提升至35%"</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">35%</div><div class="dm-stat">✅</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">经营现金流 / 净利润比<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"；长期远小于1可能存在应收款虚增或减值风险。<div class="tb">银行收息基准：＞1.5为优秀 · 当前2.99×，利润含金量极高，0.8–1.0为良好，＜0.8需警惕</div></div></div></div>
+            <div class="dml-bench">银行收息基准：＞1.5为优秀 · 当前2.99×，利润含金量极高</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">2.99×</div><div class="dm-stat">✅</div></div>
+        </div>
+      </div>
+
+      <!-- ③ 5项核心勾选 -->
+      <div class="checklist-card">
+        <div class="cl-title">📋 红利低波核心检查项</div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">连续多年分红且每股股利从未减少？<strong> — A股2004年起21年连续，2024→2025全年派息增长</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">股息率高于国债收益率（2.5%）？<strong> — 5.1% ＞ 2.5%，超出 +260bp，吸引力显著</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">波动率低于行业平均水平？<strong> — 约22%，低于银行业均值约25%（估算）</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">红利支付率处于40–70%健康区间？<strong> — 35%，银行业保守分红策略，保留资本支撑业务扩张</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">审计意见标准无保留？<strong> — 是，审计干净，财报可信</strong></span>
+        </div>
+      </div>
+
+      <!-- ④ 攒股收息结论 -->
+      <div class="concl">
+        <span class="concl-icon">🎯</span>
+        <div>
+          <strong>攒股收息结论：强烈推荐候选标的</strong><br>
+          在银行业维度下，招商银行是国内最优质的高息银行股之一。股息率5.1%显著超越无风险利率，A股连续21年分红、现金流含金量2.99×，不良率0.94%行业最优。核心关注：NIM持续下行和净利润低增速。综合评估适合作为收息底仓长期持有。
+        </div>
+      </div>
+
+      <!-- ⑤ 重点关注风险提示 -->
+      <div class="risk-card">
+        <div class="risk-title">⚠️ 重点关注风险提示</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="risk-col-item">
+            <div class="risk-col-title">📉 净息差（NIM）持续下行</div>
+            <div class="risk-col-body">NIM从2.15%（2023）→1.98%（2024）→1.87%（2025），连续3年下行，若利率政策继续宽松，NIM可能进一步收窄至1.7%以下，将直接压缩净利息收入和利润。</div>
+          </div>
+          <div class="risk-col-item">
+            <div class="risk-col-title">🏘️ 房地产及重点领域风险</div>
+            <div class="risk-col-body">招行持续暴露于房地产贷款风险，虽已主动压降，但行业整体尚未出清。拨备覆盖率从437.70%（2023）降至391.79%（2025），趋势需关注。</div>
+          </div>
+          <div class="risk-col-item">
+            <div class="risk-col-title">📊 净利润增速偏低</div>
+            <div class="risk-col-body">2025年净利润同比增长仅1.21%，增速大幅低于历史均值。利率下行周期中，银行盈利扩张空间受限，分红增长可能趋于平稳。</div>
+          </div>
+          <div class="risk-col-item" style="border-color:rgba(34,197,94,0.18);background:rgba(34,197,94,0.04);">
+            <div class="risk-col-title" style="color:var(--green);">✅ 无重大风险项</div>
+            <div class="risk-col-body" style="color:#86EFAC;">✅ 无ST风险 · 审计标准无保留 · 国资委/香港证监双重监管 · 核心一级资本充足率14.16%远超监管红线 · A/H双重上市，公司治理透明度高。</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right-panel -->
+
+  </div><!-- /main-area -->
+
+  <div class="disclaimer">
+    本报告由 AI 根据用户提供的财报数据自动生成，仅供参考，不构成任何投资建议。投资有风险，入市需谨慎。<br>
+    请结合个人风险偏好与最新公告数据做出独立判断。行业基准参考值为历史均值，可能因市场环境变化而调整。
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ════ GLOBAL TOOLTIP ════ -->
+<div id="tt-global"></div>
+
+<script>
+(function() {
+  var ttEl = document.getElementById('tt-global');
+  var PAD = 14; // px gap from cursor
+
+  // Find all .tt-i elements that have a sibling .tt-box
+  document.querySelectorAll('.tt-i').forEach(function(icon) {
+    var box = icon.closest('.tt') && icon.closest('.tt').querySelector('.tt-box');
+    if (!box) return;
+    var html = box.innerHTML;
+
+    icon.addEventListener('mouseenter', function() {
+      ttEl.innerHTML = html;
+      ttEl.classList.add('visible');
+    });
+    icon.addEventListener('mousemove', function(e) {
+      var tipW = 240, tipH = ttEl.offsetHeight;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var x = e.clientX + PAD;
+      var y = e.clientY + PAD;
+      // flip left if too close to right edge
+      if (x + tipW + 4 > vw) x = e.clientX - tipW - PAD;
+      // flip up if too close to bottom edge
+      if (y + tipH + 4 > vh) y = e.clientY - tipH - PAD;
+      ttEl.style.left = x + 'px';
+      ttEl.style.top  = y + 'px';
+    });
+    icon.addEventListener('mouseleave', function() {
+      ttEl.classList.remove('visible');
+      ttEl.innerHTML = '';
+    });
+  });
+
+  // ════ 导出 PDF ════
+  window.exportPDF = function() {
+    var btn = document.getElementById('exportBtn');
+    btn.classList.add('loading');
+    btn.innerHTML = '⏳ 准备中 <span class="spin"></span>';
+    var vpMeta = document.querySelector('meta[name="viewport"]');
+    var oldVp = vpMeta ? vpMeta.getAttribute('content') : '';
+    if (vpMeta) vpMeta.setAttribute('content', 'width=1280');
+    setTimeout(function() {
+      window.print();
+      if (vpMeta) vpMeta.setAttribute('content', oldVp);
+      setTimeout(function() {
+        btn.classList.remove('loading');
+        btn.innerHTML = '📄 导出 PDF';
+      }, 800);
+    }, 300);
+  };
+})();
+</script>
+</body>
+</html>

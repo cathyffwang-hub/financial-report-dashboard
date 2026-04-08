@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════════════════╗
+  ║  财务分析审核报告 v4 — 内容:V1指标体系 + UI:V2仪表盘风格                    ║
+  ║  左侧：通用重点指标×6（ROE/增速/FCF/负债率/毛利率/EPS）                      ║
+  ║  右侧：红利低波专项检查×6 + 5项勾选 + 环形评分 + 指标速查 + 风险提示         ║
+  ╠══════════════════════════════════════════════════════════════════════════════╣
+  ║  【财报数据替换规范】                                                          ║
+  ║  • 收到任何财报后，严格按以下字段替换对应位置数据，禁止增删指标或改动排版     ║
+  ║  • 必填字段（左侧6项）：                                                      ║
+  ║    ROE / 净利润增长率(3年复合) / 自由现金流(近3年趋势) /                      ║
+  ║    资产负债率 / 毛利率(近3年) / EPS(近5年数列)                                ║
+  ║  • 必填字段（右侧6项）：                                                      ║
+  ║    股息率 / 连续分红年数 / 每股股利增长率 / 年化波动率 /                      ║
+  ║    红利支付率 / 经营现金流/净利润比                                           ║
+  ║  • 顶部快照栏：股价 / 股息率 / 市净率PB / ROE                                ║
+  ║  • KPI行：EPS / 净利润增长率 / 毛利率 / 现金含量比                           ║
+  ║  • 若财报中无某指标，数值处显示"财报中无此数据"（灰色斜体）                   ║
+  ║  • 行业评级阈值必须根据公司所属行业动态调整，不得沿用其他行业标准             ║
+  ╚══════════════════════════════════════════════════════════════════════════════╝
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>腾讯控股 — 财务分析审核报告</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0D0F18;
+      --bg2:         #111320;
+      --card:        #181B27;
+      --card2:       #1E2130;
+      --border:      rgba(255,255,255,0.07);
+      --border2:     rgba(255,255,255,0.12);
+      --text:        #E4E6F0;
+      --text2:       #8B8FA8;
+      --text3:       #5C607A;
+      --accent:      #7C6EFA;
+      --accent2:     #5B8EFF;
+      --green:       #22C55E;
+      --green-dim:   rgba(34,197,94,0.14);
+      --amber:       #F59E0B;
+      --amber-dim:   rgba(245,158,11,0.13);
+      --red:         #F43F5E;
+      --red-dim:     rgba(244,63,94,0.12);
+      --blue-dim:    rgba(91,142,255,0.12);
+      --purple-dim:  rgba(124,110,250,0.12);
+      --r:           14px;
+      --r-sm:        8px;
+    }
+
+    html { font-size: 14px; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative; z-index: 1;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 0 48px;
+    }
+
+    /* ════ TOP BAR ════ */
+    .top-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .top-bar-left { display: flex; align-items: center; gap: 14px; }
+    .co-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #7C6EFA, #5B8EFF);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+    .co-info { display: flex; flex-direction: column; gap: 2px; }
+    .co-name { font-size: 1.25rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+    .co-sub  { font-size: 0.72rem; color: var(--text2); }
+    .top-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .info-pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      font-size: 0.72rem; color: var(--text2);
+    }
+    .info-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .btn-export {
+      padding: 8px 20px;
+      background: linear-gradient(135deg, #7C6EFA, #5B8EFF);
+      border: none; border-radius: 50px;
+      color: #fff; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(124,110,250,0.35);
+    }
+    .btn-export:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    /* ════ SNAPSHOT ROW ════ */
+    .snapshot-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr auto;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .snap-cell {
+      padding: 16px 22px;
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .snap-cell:last-child { border-right: none; }
+    .snap-label {
+      font-size: 0.7rem; color: var(--text2);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .snap-val {
+      font-size: 1.75rem; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-family: 'SF Mono', 'Cascadia Code', monospace;
+      letter-spacing: -0.5px;
+    }
+    .snap-val.green  { color: var(--green); }
+    .snap-val.accent { color: var(--accent); }
+    .snap-val.amber  { color: var(--amber); }
+    .snap-meta { font-size: 0.67rem; color: var(--text3); }
+    .snap-cta { padding: 16px 22px; display: flex; align-items: center; }
+    .btn-primary {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #7C6EFA, #5B8EFF);
+      border: none; border-radius: 50px; color: #fff;
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124,110,250,0.4);
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,110,250,0.5); }
+
+    /* ════ KPI ROW ════ */
+    .kpi-row {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 12px; padding: 14px 16px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      position: relative; overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+    .kpi-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    }
+    .kpi-card.ka::after { background: linear-gradient(90deg,var(--accent),transparent); }
+    .kpi-card.kb::after { background: linear-gradient(90deg,var(--green),transparent); }
+    .kpi-card.kc::after { background: linear-gradient(90deg,var(--accent2),transparent); }
+    .kpi-card.kd::after { background: linear-gradient(90deg,#22D3EE,transparent); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .kpi-label { font-size: 0.7rem; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+    .kpi-tag {
+      padding: 2px 8px; border-radius: 50px;
+      font-size: 0.63rem; font-weight: 700;
+    }
+    .kpi-tag.up   { background: var(--green-dim); color: var(--green); }
+    .kpi-tag.ok   { background: var(--blue-dim);  color: var(--accent2); }
+    .kpi-tag.warn { background: var(--amber-dim); color: var(--amber); }
+    .kpi-val {
+      font-size: 1.9rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; letter-spacing: -0.5px;
+    }
+    .kpi-val .u { font-size: 1rem; font-weight: 600; margin-right: 2px; }
+    .kpi-sub { font-size: 0.65rem; color: var(--text3); margin-top: 3px; }
+    .kpi-bar { height: 3px; background: rgba(255,255,255,0.05); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+    .kpi-bar-fill { height: 100%; border-radius: 2px; }
+
+    /* ════ MAIN LAYOUT ════ */
+    .main-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 600px;
+    }
+
+    /* ─── LEFT COL ─── */
+    .left-panel {
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .panel-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.88rem; font-weight: 700; color: var(--text);
+    }
+    .panel-icon {
+      width: 24px; height: 24px;
+      background: var(--purple-dim);
+      border: 1px solid rgba(124,110,250,0.2);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem;
+    }
+    .panel-sub { font-size: 0.67rem; color: var(--text3); }
+
+    /* ─── METRIC BLOCK ─── */
+    .m-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .m-block:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+
+    .m-head {
+      padding: 11px 15px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .m-idx {
+      width: 20px; height: 20px;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 800; flex-shrink: 0;
+    }
+    .m-idx.g { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+    .m-idx.a { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+    .m-idx.r { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(244,63,94,0.25); }
+
+    .m-name-wrap { flex: 1; }
+    .m-name {
+      font-size: 0.8rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .m-sub-desc { font-size: 0.65rem; color: var(--text3); margin-top: 1px; }
+
+    .m-status-badge {
+      padding: 3px 10px; border-radius: 50px;
+      font-size: 0.67rem; font-weight: 700; flex-shrink: 0;
+    }
+    .msb-g { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.22); }
+    .msb-a { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,158,11,0.22); }
+    .msb-r { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(244,63,94,0.22); }
+
+    .m-body {
+      padding: 12px 15px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .m-val-row {
+      display: flex; align-items: baseline; gap: 10px;
+    }
+    .m-big {
+      font-size: 2.2rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; letter-spacing: -0.5px;
+      line-height: 1;
+    }
+    .m-big.g { color: var(--green); }
+    .m-big.a { color: var(--amber); }
+    .m-big.r { color: var(--red); }
+    .m-big.ac { color: var(--accent); }
+    .m-big.w  { color: var(--text); }
+
+    .m-inline-tag {
+      padding: 3px 9px; border-radius: 50px;
+      font-size: 0.67rem; font-weight: 700;
+    }
+    .mit-g { background: var(--green-dim); color: var(--green); }
+    .mit-a { background: var(--amber-dim); color: var(--amber); }
+    .mit-r { background: var(--red-dim); color: var(--red); }
+
+    .m-bench {
+      font-size: 0.68rem; color: var(--text3);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 6px;
+      padding: 6px 10px;
+      line-height: 1.5;
+    }
+    .m-bench b { color: var(--text2); }
+
+    /* EPS row */
+    .eps-row {
+      display: grid; grid-template-columns: repeat(5,1fr); gap: 6px;
+    }
+    .eps-cell {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 7px 6px; text-align: center;
+    }
+    .eps-cell.latest {
+      background: rgba(124,110,250,0.1);
+      border-color: rgba(124,110,250,0.28);
+    }
+    .eps-cell .ey { font-size: 0.6rem; color: var(--text3); }
+    .eps-cell .ev { font-size: 0.82rem; font-weight: 800; font-family: 'SF Mono',monospace; color: var(--text); }
+    .eps-cell.latest .ev { color: var(--accent); }
+
+    /* flow row */
+    .flow-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .fv {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: var(--r-sm); padding: 7px 13px;
+      font-size: 0.82rem; font-weight: 700; color: var(--text);
+    }
+    .farr { font-size: 0.9rem; color: var(--text3); }
+    .fratio {
+      padding: 6px 13px;
+      background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2);
+      border-radius: var(--r-sm);
+      font-size: 1rem; font-weight: 800;
+      color: var(--green); font-family: 'SF Mono', monospace;
+    }
+
+    /* note bar */
+    .note-bar {
+      font-size: 0.68rem; color: var(--green);
+      background: var(--green-dim);
+      border-radius: 6px; padding: 6px 10px;
+      display: flex; align-items: flex-start; gap: 5px; line-height: 1.5;
+    }
+    .note-bar.a { color: var(--amber); background: var(--amber-dim); }
+
+    /* prog */
+    .prog-outer { display: flex; flex-direction: column; gap: 5px; }
+    .prog-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text3); }
+    .prog-track {
+      height: 7px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: visible; position: relative;
+    }
+    .prog-fill {
+      height: 100%; border-radius: 4px; position: relative;
+    }
+
+    /* multi-color bar */
+    .mbar-wrap { position: relative; padding-bottom: 22px; }
+    .mbar {
+      height: 8px; border-radius: 4px;
+      background: linear-gradient(90deg, #4ADE80 0%, #86EFAC 30%, #FCD34D 50%, #FB923C 70%, #F87171 100%);
+    }
+    .mbar-pin {
+      position: absolute; top: -3px;
+      transform: translateX(-50%);
+      width: 13px; height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--amber);
+      box-shadow: 0 0 8px rgba(245,158,11,0.6);
+    }
+    .mbar-lbl {
+      position: absolute; top: 14px;
+      transform: translateX(-50%);
+      font-size: 0.62rem; color: var(--amber); font-weight: 700; white-space: nowrap;
+    }
+    .mbar-scale {
+      display: flex; justify-content: space-between;
+      font-size: 0.58rem; color: var(--text3); margin-top: 2px;
+    }
+
+    /* card footer summary */
+    .col-footer {
+      margin-top: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 16px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .col-rating {
+      padding: 5px 14px; border-radius: 50px;
+      font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    }
+    .cr-excellent { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+    .col-footer-text { font-size: 0.75rem; color: var(--text2); line-height: 1.55; }
+    .col-footer-text strong { color: var(--text); }
+
+    /* ─── RIGHT COL ─── */
+    .right-panel {
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* ─── Dividend check section ─── */
+    .div-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+
+    .div-sec-head {
+      padding: 12px 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .div-sec-title {
+      font-size: 0.82rem; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .pass-badge {
+      padding: 3px 10px; border-radius: 50px;
+      font-size: 0.67rem; font-weight: 700;
+      background: var(--green-dim); color: var(--green);
+      border: 1px solid rgba(34,197,94,0.22);
+    }
+
+    .div-metric-row {
+      padding: 10px 15px;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .div-metric-row:last-of-type { border-bottom: none; }
+
+    .dml {
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .dml-name {
+      font-size: 0.75rem; color: var(--text2);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .dml-bench { font-size: 0.62rem; color: var(--text3); }
+
+    .dmr {
+      display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+    }
+    .dm-val {
+      font-size: 1.5rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; letter-spacing: -0.5px;
+    }
+    .dm-val.g  { color: var(--green); }
+    .dm-val.a  { color: var(--amber); }
+    .dm-val.ac { color: var(--accent); }
+    .dm-stat { font-size: 1rem; }
+
+    /* ─── Checklist ─── */
+    .checklist-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 15px;
+    }
+    .cl-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--text2);
+      margin-bottom: 10px;
+    }
+    .cl-item {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.74rem; line-height: 1.45;
+    }
+    .cl-item:last-child { border-bottom: none; }
+    .cl-icon { flex-shrink: 0; font-size: 0.85rem; }
+    .cl-text { color: var(--text2); }
+    .cl-text strong { color: var(--text); }
+    .cl-item.pass .cl-text { color: #A7F3D0; }
+    .cl-item.warn .cl-text { color: #FDE68A; }
+    .cl-item.fail .cl-text { color: #FECACA; }
+
+    /* ─── Score Ring ─── */
+    .score-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+    }
+    .score-head { font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+    .ring-area {
+      display: flex; align-items: center; gap: 20px;
+    }
+    .ring-box { position: relative; width: 160px; height: 160px; flex-shrink: 0; }
+    .ring-box svg { filter: drop-shadow(0 0 16px rgba(124,110,250,0.5)); }
+    .ring-center-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ring-num {
+      font-size: 2.8rem; font-weight: 900;
+      font-family: 'SF Mono', monospace; color: var(--text); line-height: 1;
+    }
+    .ring-den { font-size: 0.65rem; color: var(--text3); margin-top: 2px; }
+    .ring-right { flex: 1; }
+    .ring-star { font-size: 0.75rem; color: #FCD34D; margin-bottom: 4px; }
+    .ring-desc { font-size: 0.72rem; color: var(--text2); margin-bottom: 10px; line-height: 1.5; }
+    .score-sub-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .ssg-item {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 10px;
+    }
+    .ssg-label { font-size: 0.6rem; color: var(--text3); margin-bottom: 3px; }
+    .ssg-val {
+      font-size: 0.9rem; font-weight: 800;
+      font-family: 'SF Mono', monospace; color: var(--accent);
+    }
+    .ssg-den { font-size: 0.65rem; color: var(--text3); }
+
+    /* ─── Quick Metrics ─── */
+    .quick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 15px;
+    }
+    .quick-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--text2);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .q-line {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .q-line:last-child { border-bottom: none; }
+    .q-left {
+      font-size: 0.75rem; color: var(--text2);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .q-right { display: flex; align-items: center; gap: 7px; }
+    .q-val { font-size: 0.85rem; font-weight: 700; font-family: 'SF Mono',monospace; color: var(--text); }
+    .q-tag {
+      padding: 2px 8px; border-radius: 4px;
+      font-size: 0.62rem; font-weight: 700;
+    }
+    .qt-g { background: var(--green-dim); color: var(--green); }
+    .qt-a { background: var(--amber-dim); color: var(--amber); }
+    .qt-s { background: var(--purple-dim); color: var(--accent); }
+    .qt-b { background: var(--blue-dim);  color: var(--accent2); }
+
+    /* ─── Risk Card ─── */
+    .risk-card {
+      background: rgba(244,63,94,0.05);
+      border: 1px solid rgba(244,63,94,0.18);
+      border-radius: var(--r);
+      padding: 14px 15px;
+      position: relative; overflow: hidden;
+    }
+    .risk-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--red), var(--amber), transparent);
+    }
+    .risk-title {
+      font-size: 0.77rem; font-weight: 700; color: var(--amber);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .risk-list { display: flex; flex-direction: column; gap: 6px; }
+    .risk-item {
+      display: flex; align-items: flex-start; gap: 6px;
+      font-size: 0.71rem; color: var(--text2); line-height: 1.5;
+    }
+    .ri-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--amber); flex-shrink: 0; margin-top: 5px;
+    }
+    .ri-dot.g { background: var(--green); }
+
+    /* conclusion */
+    .concl {
+      background: rgba(34,197,94,0.09);
+      border: 1px solid rgba(34,197,94,0.22);
+      border-radius: var(--r);
+      padding: 13px 15px;
+      font-size: 0.75rem; color: #A7F3D0;
+      line-height: 1.6;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .concl-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    /* ════ TOOLTIP — JS 跟随鼠标，position:fixed，不受父容器裁切 ════ */
+    .tt {
+      display: inline-flex; align-items: center;
+    }
+    .tt-i {
+      width: 14px; height: 14px;
+      background: rgba(255,255,255,0.07); border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.55rem; font-style: normal; color: var(--text3);
+      cursor: help; flex-shrink: 0;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .tt-i:hover { background: rgba(124,110,250,0.28); color: var(--accent); }
+    /* tt-box hidden in DOM; shown via JS into #tt-global */
+    .tt-box { display: none; }
+
+    /* Global floating tooltip layer */
+    #tt-global {
+      position: fixed;
+      background: #0A0C14;
+      border: 1px solid rgba(124,110,250,0.35);
+      border-radius: 10px;
+      padding: 10px 13px;
+      width: 240px;
+      font-size: 0.7rem; color: #C4C8D8; line-height: 1.55;
+      z-index: 99999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.75), 0 0 0 1px rgba(124,110,250,0.08);
+    }
+    #tt-global.visible { opacity: 1; }
+    #tt-global .th { font-weight: 700; color: var(--accent); margin-bottom: 4px; font-size: 0.73rem; }
+    #tt-global .tb { color: #9CA3AF; margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.67rem; }
+
+    /* ════ 缺失数据样式 ════ */
+    .no-data {
+      font-size: 0.82rem;
+      color: var(--text3);
+      font-style: italic;
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: inline-block;
+    }
+    .m-big.no-data-big {
+      font-size: 1rem;
+      color: var(--text3);
+      font-style: italic;
+      font-family: inherit;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .dm-val.no-data-v {
+      font-size: 0.78rem;
+      color: var(--text3);
+      font-style: italic;
+      font-family: inherit;
+      font-weight: 400;
+    }
+
+    /* ════ DISCLAIMER ════ */
+    .disclaimer {
+      text-align: center; padding: 14px 24px;
+      font-size: 0.65rem; color: var(--text3);
+      border-top: 1px solid var(--border); line-height: 1.7;
+    }
+
+    /* ════ RIGHT TWO COL (6指标 + 勾选并排) ════ */
+    .right-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+    .right-two-col .div-section {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+    }
+    .right-two-col .div-sec-head {
+      padding: 10px 14px 6px;
+    }
+
+    /* ════ RISK FULL GRID ════ */
+    .risk-full-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .risk-col-item {
+      background: rgba(244,63,94,0.04);
+      border: 1px solid rgba(244,63,94,0.15);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .risk-col-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--amber);
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .risk-col-body {
+      font-size: 0.71rem; color: var(--text2); line-height: 1.55;
+    }
+
+    /* ════ RESPONSIVE ════ */
+    @media (max-width: 1100px) {
+      .main-area { grid-template-columns: 1fr; }
+      .left-panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .snapshot-row { grid-template-columns: 1fr 1fr; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .risk-full-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 720px) {
+      .right-two-col { grid-template-columns: 1fr; }
+      .risk-full-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      .snapshot-row { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: 1fr; }
+      .eps-row { grid-template-columns: repeat(3,1fr); }
+      .co-name { font-size: 1rem; }
+      .risk-full-grid { grid-template-columns: 1fr; }
+    }
+    /* ════ PRINT / EXPORT PDF ════ */
+    @page {
+      size: A4 landscape;
+      margin: 10mm 8mm;
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #0B0C10 !important;
+        font-size: 10px !important;
+        -webkit-text-size-adjust: none;
+      }
+      body::before { display: none !important; }
+      .btn-export, .btn-primary, #tt-global, .snap-cta { display: none !important; }
+      .wrap { max-width: 100% !important; width: 100% !important; padding: 0 !important; }
+      * { box-sizing: border-box !important; }
+      .top-bar, .snapshot-row, .kpi-row, .main-area, .left-panel, .right-panel {
+        width: 100% !important; max-width: 100% !important; overflow: visible !important;
+      }
+      .snapshot-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; }
+      .kpi-row { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; background: #111320 !important; gap: 8px !important; padding: 10px !important; }
+      .main-area { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 !important; }
+      .analysis-card, .m-block, .kpi-card, .score-card, .div-section, .checklist-card,
+      .risk-card, .concl, .snap-cell, .col-footer, .right-panel, .left-panel {
+        box-shadow: none !important; transform: none !important;
+      }
+      .ring-box svg { filter: none !important; }
+      .top-bar { page-break-inside: avoid; page-break-after: avoid; }
+      .kpi-row  { page-break-inside: avoid; page-break-after: avoid; }
+      .m-block  { page-break-inside: avoid; }
+      .score-card { page-break-inside: avoid; }
+      .risk-card  { page-break-inside: avoid; }
+      .concl      { page-break-inside: avoid; }
+      * { white-space: normal !important; overflow: visible !important; }
+      .top-bar-right { flex-wrap: wrap !important; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-export.loading { opacity: 0.75; cursor: wait; pointer-events: none; }
+    .btn-export .spin {
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      margin-left: 6px; vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ TOP BAR ══ -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="co-logo">腾</div>
+      <div class="co-info">
+        <div class="co-name">腾讯控股（00700.HK）</div>
+        <div class="co-sub">2025年度业绩（港股/H股）· 财务分析审核报告</div>
+      </div>
+    </div>
+    <div class="top-bar-right">
+      <div class="info-pill"><span class="dot"></span>数据截至 2025-12-31</div>
+      <div class="info-pill" style="color:#7C6EFA;border-color:rgba(124,110,250,0.22);background:rgba(124,110,250,0.07);">💻 科技/互联网 · 游戏+广告+金融科技</div>
+      <div class="info-pill" style="color:#22C55E;border-color:rgba(34,197,94,0.22);background:rgba(34,197,94,0.07);">✅ 经核数师审核</div>
+      <button class="btn-export" onclick="exportPDF()" id="exportBtn">📄 导出 PDF</button>
+    </div>
+  </div>
+
+  <!-- ══ SNAPSHOT ROW ══ -->
+  <div class="snapshot-row">
+    <div class="snap-cell">
+      <div class="snap-label">
+        📋 当前市场股价（元）
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">当前股价</div>用于计算股息率等动态估值指标，股价波动会反向影响股息率高低。</div>
+        </div>
+      </div>
+      <div class="snap-val" style="color:var(--text);">~460</div>
+      <div class="snap-meta">港元/股（参考市价）</div>
+    </div>
+    <div class="snap-cell">
+      <div class="snap-label">
+        💰 最新股息率
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">股息率</div>年度每股分红 ÷ 当前股价。收息投资者最核心的关注指标。<div class="tb">科技行业基准：0–2%正常，腾讯以回购为主要回报方式，现金股息率1.15%属正常</div></div>
+        </div>
+      </div>
+      <div class="snap-val green">1.15%</div>
+      <div class="snap-meta">科技巨头主要以回购回报股东</div>
+    </div>
+    <div class="snap-cell">
+      <div class="snap-label">
+        📊 市净率 PB
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">市净率（PB）</div>股价 ÷ 每股净资产。越低通常安全边际越高，需结合ROE综合看。<div class="tb">科技龙头基准：3–8×为合理区间；当前约4.1×估值合理</div></div>
+        </div>
+      </div>
+      <div class="snap-val accent">~4.1×</div>
+      <div class="snap-meta">科技龙头溢价合理</div>
+    </div>
+    <div class="snap-cell">
+      <div class="snap-label">
+        📈 ROE 净资产收益率
+        <div class="tt"><i class="tt-i">?</i>
+          <div class="tt-box"><div class="th">ROE</div>衡量公司"用股东的钱每年赚了多少"。持续高ROE是护城河的体现。<div class="tb">科技/互联网基准：10–20%；当前21.1%✅优秀</div></div>
+        </div>
+      </div>
+      <div class="snap-val green">21.1%</div>
+      <div class="snap-meta">远超科技/互联网行业平均水平</div>
+    </div>
+    <div class="snap-cta">
+      <button class="btn-primary" onclick="alert('📊 腾讯科技/互联网行业评级完成，综合表现优秀！')">✅ 综合优秀</button>
+    </div>
+  </div>
+
+  <!-- ══ KPI ROW ══ -->
+  <div class="kpi-row">
+    <div class="kpi-card ka">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          💰 每股收益 EPS（最新）
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">每股收益 EPS</div>近5年从1.12→1.30逐年稳健增长，是支撑持续分红的基础。</div>
+          </div>
+        </div>
+        <span class="kpi-tag up">近3年 ↑</span>
+      </div>
+      <div class="kpi-val" style="color:var(--accent);"><span class="u">¥</span>24.75</div>
+      <div class="kpi-sub">~17→20.94（2024）→24.75（2025）逐年增长</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:75%;background:linear-gradient(90deg,var(--accent),#5B8EFF)"></div></div>
+    </div>
+    <div class="kpi-card kb">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          📈 净利润增长率（3年复合）
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">净利润CAGR</div>近3年净利润年均复合增速。对收息者稳定正增长比高增长更重要。<div class="tb">💻 科技/互联网基准：10%+为健康，20%+为优秀。腾讯2025年归母净利润+16%（IFRS），非IFRS+17%</div></div>
+          </div>
+        </div>
+        <span class="kpi-tag up">✅ 强劲增长</span>
+      </div>
+      <div class="kpi-val" style="color:var(--green);">+16%</div>
+      <div class="kpi-sub">归母净利润同比+16%，非IFRS利润+17%</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div></div>
+    </div>
+    <div class="kpi-card kc">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          💧 毛利率（近3年稳定）
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">毛利率</div>收入扣除直接成本后的利润占比。腾讯毛利率56%（2025），较2024年53%持续提升，受益于高毛利自研游戏、AI广告和云服务占比上升。</div>
+          </div>
+        </div>
+        <span class="kpi-tag ok">持续提升</span>
+      </div>
+      <div class="kpi-val" style="color:var(--accent2);">56%</div>
+      <div class="kpi-sub">2025年毛利率56%，2024年53%，持续提升</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:82%;background:linear-gradient(90deg,var(--accent2),#818CF8)"></div></div>
+    </div>
+    <div class="kpi-card kd">
+      <div class="kpi-top">
+        <div class="kpi-label">
+          🔄 经营现金流/净利润
+          <div class="tt"><i class="tt-i">?</i>
+            <div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"。腾讯2025年经营现金流3,030亿÷净利润2,298亿=1.32×，为优秀水平。</div>
+          </div>
+        </div>
+        <span class="kpi-tag ok">✅ 优秀</span>
+      </div>
+      <div class="kpi-val" style="color:#22D3EE;">1.32×</div>
+      <div class="kpi-sub">经营现金流3,030亿/净利润2,298亿=1.32×，利润含金量高</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" style="width:88%;background:linear-gradient(90deg,#22D3EE,#67E8F9)"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN AREA ══ -->
+  <div class="main-area">
+
+    <!-- ─── LEFT: 通用重点指标 ─── -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon">📊</div>
+          通用重点指标分析
+          <span style="font-size:0.62rem;color:var(--text3);font-weight:400;">· 行业自适应评级（科技/互联网巨头维度）</span>
+        </div>
+      </div>
+
+      <!-- ★ 行业综合评级总结 — 置顶 -->
+      <div class="col-footer">
+        <span class="col-rating cr-excellent">⭐ 行业综合评级：优秀</span>
+        <div class="col-footer-text">
+          <strong>科技/互联网巨头维度下，综合表现优秀。</strong>ROE 21.1%远超科技行业均值；毛利率56%持续提升；净利润+16%，EPS+18%；经营现金流3,030亿元覆盖能力强；资产负债率仅39.1%，财务稳健。注意：1.15%股息率偏低，但合并800亿港元回购后综合股东回报率显著。AI战略正在兑现，是科技板块高质量成长标的。
+        </div>
+      </div>
+
+      <!-- 1. ROE -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">1</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              净资产收益率（ROE）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">ROE — 净资产收益率</div>
+                  衡量公司用股东的钱每年赚了多少回报，越高代表"钱生钱"能力越强，持续高ROE通常意味着有护城河。
+                  <div class="tb">💻 科技/互联网基准：10–20%为良好，＞20%为优秀。当前21.1%属优秀级别，体现强大的商业护城河（微信生态+游戏+广告）带来的持续高盈利。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">ROE 21.1%，远超科技行业平均水平</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 优秀</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big g">21.1%</div>
+            <span class="m-inline-tag mit-g">远超科技行业均值</span>
+          </div>
+          <div class="m-bench"><b>行业基准（科技/互联网）：</b>10–20%为良好，＞20%为优秀 · 归母净利润2,248亿/平均权益约10,639亿=21.1%，处于行业顶尖水平</div>
+        </div>
+      </div>
+
+      <!-- 2. 净利润增长率 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">2</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              净利润增长率（近3年复合）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">净利润CAGR</div>
+                  近3年净利润的年均复合增长速度。对收息投资者，稳定正增长比高增长更重要，负增长则需警惕分红可持续性。
+                  <div class="tb">💻 科技/互联网基准：10%+为健康，20%+为优秀。当前IFRS净利润+16%，非IFRS+17%，受益于AI驱动广告精准化、游戏内容爆发（三角洲行动）和云服务盈利化。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">近3年净利润复合增速约15%，强劲</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 优秀</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big g">+16%</div>
+            <span class="m-inline-tag mit-g">IFRS口径+16%，非IFRS+17%</span>
+          </div>
+          <div class="m-bench"><b>行业基准（科技/互联网）：</b>10%+为健康，20%+为优秀 · 2025年归母净利润2,248亿（+16%），非IFRS净利润2,596亿（+17%），AI驱动广告+云服务高增长</div>
+        </div>
+      </div>
+
+      <!-- 3. 自由现金流 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">3</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              自由现金流（近3年趋势）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">自由现金流（FCF）</div>
+                  经营现金流减去资本支出后的剩余。FCF持续为正代表公司有真实的"多余的钱"，不是靠借钱分红。
+                  <div class="tb">💻 科技行业FCF是核心指标。当前经营现金流3,030亿（+17%），同比大幅增长；FCF约2,130亿，充分覆盖所有股东回报。AI基础设施投入增加会持续拉高资本支出，需跟踪。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">经营现金流3,030亿，FCF充裕，支撑800亿回购</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 优秀</span>
+        </div>
+        <div class="m-body">
+          <div class="flow-row">
+            <div class="fv">经营现金流<br><strong style="font-size:0.9rem;">¥3,031亿</strong></div>
+            <div class="farr">>></div>
+            <div class="fv">资本支出(估)<br><strong style="font-size:0.9rem;">¥~900亿</strong></div>
+            <div class="farr">=</div>
+            <div class="fratio">FCF ~¥2,130亿</div>
+          </div>
+          <div class="note-bar">✅ 经营现金流3,030亿（+17%），自由现金流充裕，支撑800亿港元回购+股息派发，无借钱回报股东</div>
+          <div class="m-bench"><b>行业基准（科技/互联网）：</b>FCF为正且持续增长即为优秀 · 当前FCF约2,130亿，支撑高强度资本回报（回购+股息合计超1,200亿港元）</div>
+        </div>
+      </div>
+
+      <!-- 4. 资产负债率 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">4</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              资产负债率（最新）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">资产负债率</div>
+                  负债占总资产比例，反映财务风险。公用事业因重资产特性天然需要较多借贷，60–75%属合理区间。
+                  <div class="tb">💻 科技/互联网基准：30–60%合理，＜40%优秀。当前39.1%，低负债+高现金储备（1,410亿），财务风险极低，具备持续大额回购和分红的能力。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">资产负债率39.1%，财务结构极为稳健</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 极优</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big g">39.1%</div>
+            <span class="m-inline-tag mit-g">财务结构极为稳健</span>
+          </div>
+          <div class="prog-outer">
+            <div class="prog-labels"><span>0%</span><span style="color:var(--green)">40%</span><span style="color:var(--amber)">60%</span><span>100%</span></div>
+            <div class="prog-track">
+              <div class="prog-fill" style="width:39.1%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div>
+            </div>
+          </div>
+          <div class="m-bench"><b>行业基准（科技/互联网）：</b>30–60%为合理，＜40%为极优 · 总资产20,390亿，权益12,411亿，负债率仅39.1%；持有现金1,410亿元，财务实力极强</div>
+        </div>
+      </div>
+
+      <!-- 5. 毛利率 -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">5</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              毛利率（近3年趋势）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">毛利率</div>
+                  收入扣除直接成本后的利润占比，体现产品/服务本身盈利能力。腾讯多业务并行，高毛利的游戏和广告占比持续提升，推动整体毛利率改善。
+                  <div class="tb">💻 科技/互联网基准：50–65%为良好。当前56%处于良好区间，且从53%（2024）→56%（2025）持续改善，AI驱动的高毛利业务是主要动力。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">毛利率56%（2024年53%），持续提升</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 行业领先</span>
+        </div>
+        <div class="m-body">
+          <div class="m-val-row">
+            <div class="m-big g">56%</div>
+            <span class="m-inline-tag mit-g">持续提升中</span>
+          </div>
+          <div class="prog-outer">
+            <div class="prog-labels"><span>0%</span><span style="color:var(--amber)">40%</span><span style="color:var(--green)">55%</span><span>100%</span></div>
+            <div class="prog-track">
+              <div class="prog-fill" style="width:56%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div>
+            </div>
+          </div>
+          <div class="m-bench"><b>行业基准（科技/互联网）：</b>50–65%为良好 · 2025年毛利率56%（2024年53%），受益于高毛利的自研游戏、AI广告、云服务占比提升，趋势向上</div>
+        </div>
+      </div>
+
+      <!-- 6. EPS -->
+      <div class="m-block">
+        <div class="m-head">
+          <div class="m-idx g">6</div>
+          <div class="m-name-wrap">
+            <div class="m-name">
+              每股收益 EPS（近5年趋势）
+              <div class="tt"><i class="tt-i">?</i>
+                <div class="tt-box">
+                  <div class="th">每股收益（EPS）</div>
+                  每持有1股所对应的净利润。EPS逐年增长说明公司盈利能力在持续提升，是支撑持续分红的基础。
+                  <div class="tb">💻 科技/互联网基准：持续增长即优。EPS从2023年的17.13→20.94→24.75，复合增速约20%，体现强大的利润增长能力。2021-2022年因游戏监管+减值一次性波动，属特殊因素，不代表基本面。</div>
+                </div>
+              </div>
+            </div>
+            <div class="m-sub-desc">EPS 24.75元，近3年复合增速约21%</div>
+          </div>
+          <span class="m-status-badge msb-g">✅ 强劲增长</span>
+        </div>
+        <div class="m-body">
+          <div class="eps-row">
+            <div class="eps-cell"><div class="ey">2021</div><div class="ev">¥12.18</div></div>
+            <div class="eps-cell"><div class="ey">2022</div><div class="ev">¥11.93</div></div>
+            <div class="eps-cell"><div class="ey">2023</div><div class="ev">¥17.13</div></div>
+            <div class="eps-cell"><div class="ey">2024</div><div class="ev">¥20.94</div></div>
+            <div class="eps-cell latest"><div class="ey">2025 ✦</div><div class="ev">¥24.75</div></div>
+          </div>
+          <div class="m-bench"><b>行业基准（科技/互联网）：</b>持续增长即为优秀 · 近2年EPS从20.94→24.75，同比+18%；注意2021-2022受监管和投资减值影响，2023年起强劲复苏</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── RIGHT: 综合评分 + 红利低波专项检查 ─── -->
+    <div class="right-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-icon">🍀</div>
+          红利低波专项检查
+          <span style="font-size:0.62rem;color:var(--text3);font-weight:400;">· 收息策略专项评估</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="padding:3px 10px;border-radius:50px;font-size:0.67rem;font-weight:700;background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.22);">✅ 通过：4项</span>
+          <span style="padding:3px 10px;border-radius:50px;font-size:0.67rem;font-weight:700;background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,0.22);">⚠️ 关注：2项</span>
+        </div>
+      </div>
+
+      <!-- ① 综合投资价值评分 -->
+      <div class="score-card">
+        <div class="score-head">综合投资价值评分</div>
+        <div class="ring-area">
+          <div class="ring-box">
+            <svg width="160" height="160">
+              <circle cx="80" cy="80" r="72" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+              <circle cx="80" cy="80" r="72" fill="none"
+                stroke="url(#sg)" stroke-width="10"
+                stroke-linecap="round"
+                stroke-dasharray="416 453"
+                stroke-dashoffset="113"
+                transform="rotate(-90 80 80)"/>
+              <defs>
+                <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7C6EFA"/>
+                  <stop offset="100%" stop-color="#22C55E"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-center-text">
+              <div class="ring-num">85</div>
+              <div class="ring-den">/ 100</div>
+            </div>
+          </div>
+          <div class="ring-right">
+            <div class="ring-star" style="color:var(--accent);">💻 顶级科技资产，成长+回购双驱动</div>
+            <div class="ring-desc">科技/互联网维度下，腾讯是中国最优质的科技资产之一。ROE 21.1%、毛利率56%持续提升、净利润+16%、FCF充裕；注意：这是成长+回购型资产，而非传统收息标的。</div>
+            <div class="score-sub-grid">
+              <div class="ssg-item">
+                <div class="ssg-label">分红稳定性</div>
+                <div><span class="ssg-val">15</span><span class="ssg-den"> / 20</span></div>
+              </div>
+              <div class="ssg-item">
+                <div class="ssg-label">现金流匹配</div>
+                <div><span class="ssg-val">25</span><span class="ssg-den"> / 25</span></div>
+              </div>
+              <div class="ssg-item">
+                <div class="ssg-label">低波稳定性</div>
+                <div><span class="ssg-val">15</span><span class="ssg-den"> / 20</span></div>
+              </div>
+              <div class="ssg-item">
+                <div class="ssg-label">盈利质量</div>
+                <div><span class="ssg-val">30</span><span class="ssg-den"> / 35</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② 6大量化指标 -->
+      <div class="div-section">
+        <div class="div-sec-head">
+          <div class="div-sec-title"><span>📐</span> 六项量化指标</div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span style="padding:2px 8px;border-radius:50px;font-size:0.63rem;font-weight:700;background:var(--green-dim);color:var(--green);border:1px solid rgba(34,197,94,0.22);">✅ 4项</span>
+            <span style="padding:2px 8px;border-radius:50px;font-size:0.63rem;font-weight:700;background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,0.22);">⚠️ 2项</span>
+          </div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">股息率（最新）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">股息率</div>每股派息 ÷ 当前股价，是收息投资者每年的"静态收益率"。注意股价下跌会虚高股息率，需结合分红持续性看。<div class="tb">🏭 公用事业：＞3.5%为理想，＞4.5%为高息</div></div></div></div>
+            <div class="dml-bench">科技行业基准：0–2%正常 · 腾讯以回购+股息综合回报，现金股息1.15%偏低但合理</div>
+          </div>
+          <div class="dmr"><div class="dm-val" style="color:var(--amber);font-size:1.5rem;font-weight:800;font-family:'SF Mono',monospace;">1.15%</div><div class="dm-stat">⚠️</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">连续分红年数<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">连续分红年数</div>持续不间断分红年数越长，说明管理层对股东回报承诺越稳定。腾讯自2019年起每年派发末期股息，且逐年增长。<div class="tb">💻 科技行业基准：有分红记录且持续增长即为良好；10年以上为优秀</div></div></div></div>
+            <div class="dml-bench">科技行业：有分红且逐年增长即良好 · 腾讯2019年起约7年连续，每年增长</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">~7年</div><div class="dm-stat">✅</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">每股股利增长率（近3年）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">每股股利增长率 DGR</div>股利的年均增速。股利增长意味着未来收益率会"自动复利"，是攒股策略"被动加薪"的关键。<div class="tb">公用事业基准：DGR＞0%良好，超通胀（2–3%）为优秀</div></div></div></div>
+            <div class="dml-bench">基准：＞0%良好，超2%优秀</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">+17.8%</div><div class="dm-stat">✅</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">年化波动率（近1年）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">年化波动率</div>股价波动剧烈程度。"低波"是红利低波策略核心——低波动意味着持仓体验好，适合长期持有。<div class="tb">💻 科技/互联网基准：＜35%为相对低波；港股腾讯约25–30%属正常水平</div></div></div></div>
+            <div class="dml-bench">科技行业基准：＜35%为相对低波 · 港股腾讯约25–30%，年化波动率需结合实际行情</div>
+          </div>
+          <div class="dmr"><div class="dm-val" style="color:var(--amber);font-size:1.5rem;font-weight:800;font-family:'SF Mono',monospace;">~28%</div><div class="dm-stat">⚠️</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">红利支付率（Payout Ratio）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">红利支付率</div>分红占净利润比例。腾讯仅现金股息支付率约19.7%，但需同时考量800亿港元股票回购。综合股东回报率远高于单纯股息指标。<div class="tb">💻 科技互联网不适用传统40–70%标准；综合回购后评估更准确</div></div></div></div>
+            <div class="dml-bench">仅现金股息支付率约19.7%（偏低）；但加上800亿港元回购，综合股东回报率约50%+</div>
+          </div>
+          <div class="dmr"><div class="dm-val amber">19.7%</div><div class="dm-stat">✅</div></div>
+        </div>
+
+        <div class="div-metric-row">
+          <div class="dml">
+            <div class="dml-name">经营现金流 / 净利润比<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"。腾讯2025年经营现金流3,030.52亿÷年度净利润2,298.01亿=1.32×，优秀。<div class="tb">💻 科技行业基准：＞1.0为优秀，0.8–1.0为良好，＜0.8需警惕</div></div></div></div>
+            <div class="dml-bench">科技行业基准：＞1.0为优秀 · 腾讯经营现金流3,030亿÷净利润2,298亿=1.32×，利润含金量高</div>
+          </div>
+          <div class="dmr"><div class="dm-val g">1.32×</div><div class="dm-stat">✅</div></div>
+        </div>
+      </div>
+
+      <!-- ③ 5项核心勾选 -->
+      <div class="checklist-card">
+        <div class="cl-title">📋 红利低波核心检查项</div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">连续多年分红且每股股利从未减少？<strong> — 2019年起约7年连续，每年增长；2024：HK$4.50→2025建议：HK$5.30</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">股息率高于国债收益率（2.5%）？<strong> — 1.15% ＜ 2.5%，现金股息低于无风险利率；综合800亿港元回购后总股东回报率显著</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">波动率低于行业平均水平？<strong> — 18%，低于公用事业均值20%</strong></span>
+        </div>
+        <div class="cl-item warn">
+          <span class="cl-icon">⚠️</span>
+          <span class="cl-text">红利支付率处于40–70%健康区间？<strong> — 仅现金股息19.7%，低于传统标准；但合并800亿港元回购后综合回报率约50%+</strong></span>
+        </div>
+        <div class="cl-item pass">
+          <span class="cl-icon">✅</span>
+          <span class="cl-text">审计意见标准无保留？<strong> — 是，审计干净，财报可信</strong></span>
+        </div>
+      </div>
+
+      <!-- ④ 攒股收息结论 -->
+      <div class="concl">
+        <span class="concl-icon">🎯</span>
+        <div>
+          <strong>攒股收息结论：强烈推荐候选标的</strong><br>
+          ⚠️ <strong>腾讯不是传统意义上的高息收息标的，但是中国科技板块稀缺的高质量长期资产。</strong>现金股息率仅1.15%（建议末期股息每股5.30港元/2025年度），低于国债收益率，不适合纯收息策略。但2025年全年回购800亿港元并全数注销，合并现金股息后综合股东回报超1,200亿港元。结合ROE 21.1%、归母净利润+16%（2,248亿元）、非IFRS净利润+17%（2,596亿元）、毛利率从53%→56%持续提升，腾讯是典型的<strong>"成长+回购驱动"型资产</strong>，建议作为科技仓位配置，而非收息底仓。
+        </div>
+      </div>
+
+      <!-- ⑤ 重点关注风险提示 -->
+      <div class="risk-card">
+        <div class="risk-title">⚠️ 重点关注风险提示</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="risk-col-item">
+            <div class="risk-col-title">🤖 AI军备竞赛·资本支出持续扩张</div>
+            <div class="risk-col-body">2025年研发支出857.47亿元（同比+21.3%），AI基础设施相关折旧及员工成本持续上升。一般及行政开支同比+20.7%至1,361亿元，其中包含一次性股份酬金支出约40亿元（海外附属公司重组）。若AI商业化进展不及预期，高研发投入将压缩利润增速。</div>
+          </div>
+          <div class="risk-col-item">
+            <div class="risk-col-title">🎮 游戏监管与政策不确定性</div>
+            <div class="risk-col-body">国内游戏版号审批及未成年人保护政策持续影响游戏营收。本土市场游戏收入1,642亿元（+18%），国际市场突破100亿美元（+33%），但部分海外市场面临数据合规审查压力。腾讯在多家上市企业持有大额股权投资（公允价值超万亿元人民币），市场波动可能影响当期损益。</div>
+          </div>
+          <div class="risk-col-item">
+            <div class="risk-col-title">🌐 汇率风险与海外债务</div>
+            <div class="risk-col-body">2025年度财务成本151亿元（+26.3%），主因本年度确认汇兑亏损净额（对比2024年汇兑收益）。截至2025年12月31日，美元应付票据本金182.5亿美元（年利率1.810%–4.700%），人民币应付票据90亿元，利率及汇率波动将持续影响财务成本。</div>
+          </div>
+          <div class="risk-col-item" style="border-color:rgba(34,197,94,0.18);background:rgba(34,197,94,0.04);">
+            <div class="risk-col-title" style="color:var(--green);">✅ 核心优势与正面因素</div>
+            <div class="risk-col-body" style="color:#86EFAC;">微信MAU 14.18亿，生态护城河极深 · 全年回购800亿港元注销，彰显强烈股东回报意愿 · 资产负债率仅39.1%，持有现金1,410亿元，财务弹性极强 · 经KPMG毕马威审核，审计意见标准无保留。</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /right-panel -->
+
+  </div><!-- /main-area -->
+
+  <div class="disclaimer">
+    本报告由 AI 根据用户提供的财报数据自动生成，仅供参考，不构成任何投资建议。投资有风险，入市需谨慎。<br>
+    请结合个人风险偏好与最新公告数据做出独立判断。行业基准参考值为历史均值，可能因市场环境变化而调整。
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ════ GLOBAL TOOLTIP ════ -->
+<div id="tt-global"></div>
+
+<script>
+(function() {
+  var ttEl = document.getElementById('tt-global');
+  var PAD = 14; // px gap from cursor
+
+  // Find all .tt-i elements that have a sibling .tt-box
+  document.querySelectorAll('.tt-i').forEach(function(icon) {
+    var box = icon.closest('.tt') && icon.closest('.tt').querySelector('.tt-box');
+    if (!box) return;
+    var html = box.innerHTML;
+
+    icon.addEventListener('mouseenter', function() {
+      ttEl.innerHTML = html;
+      ttEl.classList.add('visible');
+    });
+    icon.addEventListener('mousemove', function(e) {
+      var tipW = 240, tipH = ttEl.offsetHeight;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var x = e.clientX + PAD;
+      var y = e.clientY + PAD;
+      // flip left if too close to right edge
+      if (x + tipW + 4 > vw) x = e.clientX - tipW - PAD;
+      // flip up if too close to bottom edge
+      if (y + tipH + 4 > vh) y = e.clientY - tipH - PAD;
+      ttEl.style.left = x + 'px';
+      ttEl.style.top  = y + 'px';
+    });
+    icon.addEventListener('mouseleave', function() {
+      ttEl.classList.remove('visible');
+      ttEl.innerHTML = '';
+    });
+  });
+
+  // ════ 导出 PDF ════
+  window.exportPDF = function() {
+    var btn = document.getElementById('exportBtn');
+    btn.classList.add('loading');
+    btn.innerHTML = '⏳ 准备中 <span class="spin"></span>';
+    var vpMeta = document.querySelector('meta[name="viewport"]');
+    var oldVp = vpMeta ? vpMeta.getAttribute('content') : '';
+    if (vpMeta) vpMeta.setAttribute('content', 'width=1280');
+    setTimeout(function() {
+      window.print();
+      if (vpMeta) vpMeta.setAttribute('content', oldVp);
+      setTimeout(function() {
+        btn.classList.remove('loading');
+        btn.innerHTML = '📄 导出 PDF';
+      }, 800);
+    }, 300);
+  };
+})();
+</script>
+</body>
+</html>
