@@ -23,7 +23,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>长江电力 — 财务分析审核报告</title>
+  <title>{{公司名称}} — 财务分析审核报告</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -832,13 +832,13 @@
     <div class="top-bar-left">
       <div class="co-logo">长</div>
       <div class="co-info">
-        <div class="co-name">长江电力（600900）</div>
-        <div class="co-sub">2024年度报告（A股）· 财务分析审核报告</div>
+        <div class="co-name">{{公司名称}}（{{股票代码}}）</div>
+        <div class="co-sub">{{年度}}报告 · 财务分析审核报告</div>
       </div>
     </div>
     <div class="top-bar-right">
-      <div class="info-pill"><span class="dot"></span>数据截至 2024-12-31</div>
-      <div class="info-pill" style="color:#7C6EFA;border-color:rgba(124,110,250,0.22);background:rgba(124,110,250,0.07);">⚡ 公用事业 · 水力发电</div>
+      <div class="info-pill"><span class="dot"></span>数据截至 {{截止日期}}</div>
+      <div class="info-pill" style="color:#7C6EFA;border-color:rgba(124,110,250,0.22);background:rgba(124,110,250,0.07);">{{行业徽章}}</div>
       <div class="info-pill" style="color:#22C55E;border-color:rgba(34,197,94,0.22);background:rgba(34,197,94,0.07);">✅ 审计：标准无保留</div>
       <button class="btn-export" id="exportBtn" onclick="exportPDF()">📄 导出 PDF</button>
     </div>
@@ -853,38 +853,38 @@
           <div class="tt-box"><div class="th">当前股价</div>用于计算股息率等动态估值指标，股价波动会反向影响股息率高低。</div>
         </div>
       </div>
-      <div class="snap-val" style="color:var(--text);">26.50</div>
+      <div class="snap-val" style="color:var(--text);">{{当前股价}}</div>
       <div class="snap-meta">基于当前市价估算</div>
     </div>
     <div class="snap-cell">
       <div class="snap-label">
         💰 最新股息率
         <div class="tt"><i class="tt-i">?</i>
-          <div class="tt-box"><div class="th">股息率</div>年度每股分红 ÷ 当前股价。收息投资者最核心的关注指标。<div class="tb">公用事业基准：＞3.5%为理想；当前3.8%✅达标</div></div>
+          <div class="tt-box"><div class="th">股息率</div>年度每股分红 ÷ 当前股价。收息投资者最核心的关注指标。<div class="tb">{{行业}}基准：＞{{基准值}}%为理想；当前{{数值}}{{评级}}</div></div>
         </div>
       </div>
-      <div class="snap-val green">3.80%</div>
-      <div class="snap-meta">高于国债收益率 +1.3%</div>
+      <div class="snap-val green">{{股息率}}</div>
+      <div class="snap-meta">{{股息率说明}}</div>
     </div>
     <div class="snap-cell">
       <div class="snap-label">
         📊 市净率 PB
         <div class="tt"><i class="tt-i">?</i>
-          <div class="tt-box"><div class="th">市净率（PB）</div>股价 ÷ 每股净资产。越低通常安全边际越高，需结合ROE综合看。<div class="tb">公用事业基准：1.5–3.0×为合理区间</div></div>
+          <div class="tt-box"><div class="th">市净率（PB）</div>股价 ÷ 每股净资产。越低通常安全边际越高，需结合ROE综合看。<div class="tb">{{行业}}基准：{{PB合理区间}}为合理区间</div></div>
         </div>
       </div>
-      <div class="snap-val accent">1.85×</div>
-      <div class="snap-meta">合理估值区间内</div>
+      <div class="snap-val accent">{{PB值}}</div>
+      <div class="snap-meta">{{PB说明}}</div>
     </div>
     <div class="snap-cell">
       <div class="snap-label">
         📈 ROE 净资产收益率
         <div class="tt"><i class="tt-i">?</i>
-          <div class="tt-box"><div class="th">ROE</div>衡量公司"用股东的钱每年赚了多少"。持续高ROE是护城河的体现。<div class="tb">公用事业基准：8–12%；当前16.2%显著超越✅</div></div>
+          <div class="tt-box"><div class="th">ROE</div>衡量公司"用股东的钱每年赚了多少"。持续高ROE是护城河的体现。<div class="tb">{{行业}}基准：{{ROE基准范围}}；当前{{ROE值}}{{ROE评级}}</div></div>
         </div>
       </div>
-      <div class="snap-val green">16.2%</div>
-      <div class="snap-meta">超越公用事业均值 +4.2%</div>
+      <div class="snap-val green">{{ROE快照值}}</div>
+      <div class="snap-meta">{{ROE快照说明}}</div>
     </div>
     <div class="snap-cta">
       <button class="btn-primary" onclick="alert('🔍 所有指标均已通过行业自适应评级！')">✅ 全部通过</button>
@@ -898,7 +898,7 @@
         <div class="kpi-label">
           💰 每股收益 EPS（最新）
           <div class="tt"><i class="tt-i">?</i>
-            <div class="tt-box"><div class="th">每股收益 EPS</div>近5年从1.12→1.30逐年稳健增长，是支撑持续分红的基础。</div>
+            <div class="tt-box"><div class="th">每股收益 EPS</div>近年EPS逐年变化趋势，是支撑持续分红的基础。</div>
           </div>
         </div>
         <span class="kpi-tag up">近5年 ↑</span>
@@ -912,13 +912,13 @@
         <div class="kpi-label">
           📈 净利润增长率（3年复合）
           <div class="tt"><i class="tt-i">?</i>
-            <div class="tt-box"><div class="th">净利润CAGR</div>近3年净利润年均复合增速。对收息者稳定正增长比高增长更重要。<div class="tb">公用事业基准：3–8%为健康，当前8.5%超越上限，属良好</div></div>
+            <div class="tt-box"><div class="th">净利润CAGR</div>近3年净利润年均复合增速。对收息者稳定正增长比高增长更重要。<div class="tb">{{行业}}基准：{{净利润增速基准}}；当前{{净利润增速值}}</div></div>
           </div>
         </div>
-        <span class="kpi-tag up">✅ 超越基准</span>
+        <span class="kpi-tag ok">{{净利润增速徽章}}</span>
       </div>
-      <div class="kpi-val" style="color:var(--green);">+8.5%</div>
-      <div class="kpi-sub">行业基准 3–8%，当前超越上限</div>
+      <div class="kpi-val" style="color:var(--green);">{{净利润增速}}</div>
+      <div class="kpi-sub">{{净利润增速说明}}</div>
       <div class="kpi-bar"><div class="kpi-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div></div>
     </div>
     <div class="kpi-card kc">
@@ -926,13 +926,13 @@
         <div class="kpi-label">
           💧 毛利率（近3年稳定）
           <div class="tt"><i class="tt-i">?</i>
-            <div class="tt-box"><div class="th">毛利率</div>水力发电边际成本极低，61%远超公用事业行业基准15–35%，体现极强盈利质量。</div>
+            <div class="tt-box"><div class="th">毛利率</div>{{毛利率tooltip描述}}</div>
           </div>
         </div>
-        <span class="kpi-tag ok">行业领先</span>
+        <span class="kpi-tag ok">{{毛利率徽章}}</span>
       </div>
-      <div class="kpi-val" style="color:var(--accent2);">61%</div>
-      <div class="kpi-sub">行业基准 15–35%，大幅超越且稳定</div>
+      <div class="kpi-val" style="color:var(--accent2);">{{毛利率}}</div>
+      <div class="kpi-sub">{{毛利率说明}}</div>
       <div class="kpi-bar"><div class="kpi-bar-fill" style="width:82%;background:linear-gradient(90deg,var(--accent2),#818CF8)"></div></div>
     </div>
     <div class="kpi-card kd">
@@ -940,13 +940,13 @@
         <div class="kpi-label">
           🔄 经营现金流/净利润
           <div class="tt"><i class="tt-i">?</i>
-            <div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"。当前1.25×为优秀水平。</div>
+            <div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"。{{现金含量比tooltip}}</div>
           </div>
         </div>
-        <span class="kpi-tag ok">✅ 优秀</span>
+        <span class="kpi-tag ok">{{现金含量比徽章}}</span>
       </div>
-      <div class="kpi-val" style="color:#22D3EE;">1.25×</div>
-      <div class="kpi-sub">收息基准：＞1.0×为优秀，利润含金量高</div>
+      <div class="kpi-val" style="color:#22D3EE;">{{现金含量比}}</div>
+      <div class="kpi-sub">{{现金含量比说明}}</div>
       <div class="kpi-bar"><div class="kpi-bar-fill" style="width:88%;background:linear-gradient(90deg,#22D3EE,#67E8F9)"></div></div>
     </div>
   </div>
@@ -960,7 +960,7 @@
         <div class="panel-title">
           <div class="panel-icon">📊</div>
           通用重点指标分析
-          <span style="font-size:0.62rem;color:var(--text3);font-weight:400;">· 行业自适应评级（公用事业维度）</span>
+          <span style="font-size:0.62rem;color:var(--text3);font-weight:400;">· 行业自适应评级（{{行业}}维度）</span>
         </div>
       </div>
 
@@ -968,7 +968,7 @@
       <div class="col-footer">
         <span class="col-rating cr-excellent">⭐ 行业综合评级：优秀</span>
         <div class="col-footer-text">
-          <strong>公用事业维度下综合表现出色。</strong>ROE与毛利率显著高于行业均值，盈利质量突出；FCF连续3年正，现金流充裕；净利润与EPS双双持续增长。唯一需关注的是资产负债率62%处于可接受区间偏高端，建议持续监控。
+          <strong>{{行业}}维度下综合表现{{总评}}。</strong>{{综合评级描述}}
         </div>
       </div>
 
@@ -983,20 +983,20 @@
                 <div class="tt-box">
                   <div class="th">ROE — 净资产收益率</div>
                   衡量公司用股东的钱每年赚了多少回报，越高代表"钱生钱"能力越强，持续高ROE通常意味着有护城河。
-                  <div class="tb">🏭 公用事业基准：8–12%为正常，＞14%为优秀。当前16.2%显著高于均值。</div>
+                  <div class="tb">{{行业图标}} {{行业}}基准：{{ROE基准范围}}。当前{{ROE值}}{{ROE vs 基准说明}}。</div>
                 </div>
               </div>
             </div>
-            <div class="m-sub-desc">近5年均值稳定在15%以上</div>
+            <div class="m-sub-desc">{{ROE近年趋势说明}}</div>
           </div>
           <span class="m-status-badge msb-g">✅ 优秀</span>
         </div>
         <div class="m-body">
           <div class="m-val-row">
-            <div class="m-big g">16.2%</div>
-            <span class="m-inline-tag mit-g">超越行业均值 +4.2%</span>
+            <div class="m-big g">{{ROE值}}</div>
+            <span class="m-inline-tag mit-g">{{ROE标签}}</span>
           </div>
-          <div class="m-bench"><b>行业基准（公用事业）：</b>8–12% 为正常，＞14% 为优秀 · 水电ROE天然高于火电/核电，当前16.2%居行业前列</div>
+          <div class="m-bench"><b>行业基准（{{行业}}）：</b>{{ROE基准说明}}</div>
         </div>
       </div>
 
@@ -1021,10 +1021,10 @@
         </div>
         <div class="m-body">
           <div class="m-val-row">
-            <div class="m-big g">+8.5%</div>
-            <span class="m-inline-tag mit-g">超越基准</span>
+            <div class="m-big g">{{净利润增速}}</div>
+            <span class="m-inline-tag mit-g">{{净利润增速标签}}</span>
           </div>
-          <div class="m-bench"><b>行业基准（公用事业）：</b>3–8% 为健康 · 当前8.5%超越上限，属良好增长，未来分红持续性有保障</div>
+          <div class="m-bench"><b>行业基准（{{行业}}）：</b>{{净利润增速基准说明}}</div>
         </div>
       </div>
 
@@ -1049,14 +1049,14 @@
         </div>
         <div class="m-body">
           <div class="flow-row">
-            <div class="fv">经营现金流<br><strong style="font-size:0.9rem;">¥860亿</strong></div>
+            <div class="fv">经营现金流<br><strong style="font-size:0.9rem;">{{经营现金流}}</strong></div>
             <div class="farr">>></div>
-            <div class="fv">资本支出<br><strong style="font-size:0.9rem;">¥180亿</strong></div>
+            <div class="fv">资本支出<br><strong style="font-size:0.9rem;">{{资本支出}}</strong></div>
             <div class="farr">=</div>
-            <div class="fratio">FCF ¥680亿</div>
+            <div class="fratio">FCF {{FCF值}}</div>
           </div>
-          <div class="note-bar">✅ 连续3年自由现金流为正，无借钱分红风险，分红安全边际充足</div>
-          <div class="m-bench"><b>行业基准（重资产）：</b>连续3年正FCF即为优秀 · 当前FCF充裕，完全覆盖¥445亿分红</div>
+          <div class="note-bar">{{FCF说明}}</div>
+          <div class="m-bench"><b>行业基准（{{行业}}）：</b>{{FCF基准说明}}</div>
         </div>
       </div>
 
@@ -1081,13 +1081,13 @@
         </div>
         <div class="m-body">
           <div class="m-val-row">
-            <div class="m-big a">62%</div>
-            <span class="m-inline-tag mit-a">偏高但可接受</span>
+            <div class="m-big a">{{资产负债率}}</div>
+            <span class="m-inline-tag mit-a">{{资产负债率标签}}</span>
           </div>
           <div class="prog-outer">
-            <div class="prog-labels"><span>0%</span><span style="color:var(--green)">60%</span><span style="color:var(--amber)">75%</span><span>100%</span></div>
+            <div class="prog-labels"><span>0%</span><span style="color:var(--green)">{{负债率刻度1}}</span><span style="color:var(--amber)">{{负债率刻度2}}</span><span>100%</span></div>
             <div class="prog-track">
-              <div class="prog-fill" style="width:62%;background:linear-gradient(90deg,var(--green),var(--amber))"></div>
+              <div class="prog-fill" style="width:{{负债率数值}};background:linear-gradient(90deg,var(--green),var(--amber))"></div>
             </div>
           </div>
           <div class="m-bench"><b>行业基准（公用事业）：</b>60–75% 为可接受区间 · 当前62%处于区间内偏高端，建议关注债务到期结构和利率风险</div>
@@ -1104,8 +1104,8 @@
               <div class="tt"><i class="tt-i">?</i>
                 <div class="tt-box">
                   <div class="th">毛利率</div>
-                  收入扣除直接成本后的利润占比，体现产品/服务本身盈利能力。水力发电燃料成本几乎为零，毛利率天然高。
-                  <div class="tb">🏭 公用事业基准：15–35%为正常；水电通常40–65%。</div>
+                  收入扣除直接成本后的利润占比，体现产品/服务本身盈利能力。{{毛利率行业特性说明}}
+                  <div class="tb">{{行业图标}} {{行业}}基准：{{毛利率基准范围}}。</div>
                 </div>
               </div>
             </div>
@@ -1115,16 +1115,16 @@
         </div>
         <div class="m-body">
           <div class="m-val-row">
-            <div class="m-big g">61%</div>
-            <span class="m-inline-tag mit-g">远超行业均值</span>
+            <div class="m-big g">{{毛利率值}}</div>
+            <span class="m-inline-tag mit-g">{{毛利率标签}}</span>
           </div>
           <div class="prog-outer">
-            <div class="prog-labels"><span>0%</span><span>行业均25%</span><span>100%</span></div>
+            <div class="prog-labels"><span>0%</span><span>行业均{{毛利率均值}}</span><span>100%</span></div>
             <div class="prog-track">
-              <div class="prog-fill" style="width:61%;background:linear-gradient(90deg,var(--green),#86EFAC)"></div>
+              <div class="prog-fill" style="width:{{毛利率数值}};background:linear-gradient(90deg,var(--green),#86EFAC)"></div>
             </div>
           </div>
-          <div class="m-bench"><b>行业基准（公用事业）：</b>15–35% 为正常 · 水电边际成本极低，61%大幅超越，近3年稳定无下滑趋势</div>
+          <div class="m-bench"><b>行业基准（{{行业}}）：</b>{{毛利率基准说明}}</div>
         </div>
       </div>
 
@@ -1149,13 +1149,12 @@
         </div>
         <div class="m-body">
           <div class="eps-row">
-            <div class="eps-cell"><div class="ey">2020</div><div class="ev">¥1.12</div></div>
-            <div class="eps-cell"><div class="ey">2021</div><div class="ev">¥1.18</div></div>
-            <div class="eps-cell"><div class="ey">2022</div><div class="ev">¥1.22</div></div>
-            <div class="eps-cell"><div class="ey">2023</div><div class="ev">¥1.26</div></div>
-            <div class="eps-cell latest"><div class="ey">2024 ✦</div><div class="ev">¥1.30</div></div>
+            <div class="eps-cell"><div class="ey">{{EPS年1}}</div><div class="ev">{{EPS值1}}</div></div>
+            <div class="eps-cell"><div class="ey">{{EPS年2}}</div><div class="ev">{{EPS值2}}</div></div>
+            <div class="eps-cell"><div class="ey">{{EPS年3}}</div><div class="ev">{{EPS值3}}</div></div>
+            <div class="eps-cell latest"><div class="ey">{{EPS年4}} ✦</div><div class="ev">{{EPS值4}}</div></div>
           </div>
-          <div class="m-bench"><b>行业基准（公用事业）：</b>稳定正增长即为优 · 5年增幅+16%，复合增速约3.0%，稳健支撑分红可持续性</div>
+          <div class="m-bench"><b>行业基准（{{行业}}）：</b>{{EPS基准说明}}</div>
         </div>
       </div>
     </div>
@@ -1192,13 +1191,13 @@
               </defs>
             </svg>
             <div class="ring-center-text">
-              <div class="ring-num">92</div>
+              <div class="ring-num">{{综合评分}}</div>
               <div class="ring-den">/ 100</div>
             </div>
           </div>
           <div class="ring-right">
-            <div class="ring-star">⭐ 优质高分红标的，安全边际充足</div>
-            <div class="ring-desc">公用事业维度下，全部6项红利低波核心指标通过，财务健康度高，适合攒股收息策略长期持有。</div>
+            <div class="ring-star">{{综合评分标语}}</div>
+            <div class="ring-desc">{{行业}}维度下，{{综合评分描述}}</div>
             <div class="score-sub-grid">
               <div class="ssg-item">
                 <div class="ssg-label">分红稳定性</div>
@@ -1231,49 +1230,49 @@
         <div class="div-metric-row">
           <div class="dml">
             <div class="dml-name">股息率（最新）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">股息率</div>每股派息 ÷ 当前股价，是收息投资者每年的"静态收益率"。注意股价下跌会虚高股息率，需结合分红持续性看。<div class="tb">🏭 公用事业：＞3.5%为理想，＞4.5%为高息</div></div></div></div>
-            <div class="dml-bench">行业基准：＞3.5%理想 · 当前达标</div>
+            <div class="dml-bench">{{行业}}：{{股息率bench说明}}</div>
           </div>
-          <div class="dmr"><div class="dm-val ac">3.8%</div><div class="dm-stat">✅</div></div>
+          <div class="dmr"><div class="dm-val ac">{{股息率值}}</div><div class="dm-stat">{{股息率评级}}</div></div>
         </div>
 
         <div class="div-metric-row">
           <div class="dml">
             <div class="dml-name">连续分红年数<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">连续分红年数</div>持续不间断分红年数越长，说明管理层对股东回报承诺越稳定，是收息策略核心筛选条件。<div class="tb">收息基准：10年以上为优秀；5–9年为良好</div></div></div></div>
-            <div class="dml-bench">收息基准：10年以上为优秀</div>
+            <div class="dml-bench">收息基准：10年以上为优秀 · {{连续分红bench说明}}</div>
           </div>
-          <div class="dmr"><div class="dm-val g">12年</div><div class="dm-stat">✅</div></div>
+          <div class="dmr"><div class="dm-val g">{{连续分红年数}}</div><div class="dm-stat">{{连续分红评级}}</div></div>
         </div>
 
         <div class="div-metric-row">
           <div class="dml">
             <div class="dml-name">每股股利增长率（近3年）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">每股股利增长率 DGR</div>股利的年均增速。股利增长意味着未来收益率会"自动复利"，是攒股策略"被动加薪"的关键。<div class="tb">公用事业基准：DGR＞0%良好，超通胀（2–3%）为优秀</div></div></div></div>
-            <div class="dml-bench">基准：＞0%良好，超2%优秀</div>
+            <div class="dml-bench">{{行业}}：{{DGR bench说明}}</div>
           </div>
-          <div class="dmr"><div class="dm-val g">+3.2%</div><div class="dm-stat">✅</div></div>
+          <div class="dmr"><div class="dm-val g">{{DGR值}}</div><div class="dm-stat">{{DGR评级}}</div></div>
         </div>
 
         <div class="div-metric-row">
           <div class="dml">
             <div class="dml-name">年化波动率（近1年）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">年化波动率</div>股价波动剧烈程度。"低波"是红利低波策略核心——低波动意味着持仓体验好，适合长期持有。<div class="tb">公用事业基准：＜20%为低波；20–28%中等；＞28%偏高</div></div></div></div>
-            <div class="dml-bench">公用事业基准：＜20%为低波</div>
+            <div class="dml-bench">{{行业}}：{{波动率bench说明}}</div>
           </div>
-          <div class="dmr"><div class="dm-val" style="color:var(--amber);font-size:1.5rem;font-weight:800;font-family:'SF Mono',monospace;">18%</div><div class="dm-stat">⚠️</div></div>
+          <div class="dmr"><div class="dm-val" style="color:var(--green);font-size:1.5rem;font-weight:800;font-family:'SF Mono',monospace;">{{波动率值}}</div><div class="dm-stat">{{波动率评级}}</div></div>
         </div>
 
         <div class="div-metric-row">
           <div class="dml">
             <div class="dml-name">红利支付率（Payout Ratio）<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">红利支付率</div>分红占净利润比例。过低说明管理层不愿回报；过高（＞80%）则分红不可持续。<div class="tb">理想区间：40–70%（公用事业可放宽至75%）</div></div></div></div>
-            <div class="dml-bench">理想区间：40–70%（公用事业≤75%）</div>
+            <div class="dml-bench">{{行业}}：{{派息率bench说明}}</div>
           </div>
-          <div class="dmr"><div class="dm-val g">65%</div><div class="dm-stat">✅</div></div>
+          <div class="dmr"><div class="dm-val g">{{派息率值}}</div><div class="dm-stat">{{派息率评级}}</div></div>
         </div>
 
         <div class="div-metric-row">
           <div class="dml">
             <div class="dml-name">经营现金流 / 净利润比<div class="tt"><i class="tt-i">?</i><div class="tt-box"><div class="th">现金含量比</div>比值＞1说明利润含金量高，不是"纸面利润"；长期远小于1可能存在应收款虚增或减值风险。<div class="tb">收息基准：＞1.0为优秀，0.8–1.0为良好，＜0.8需警惕</div></div></div></div>
-            <div class="dml-bench">收息基准：＞1.0为优秀</div>
+            <div class="dml-bench">收息基准：＞1.0为优秀 · {{现金含量bench说明}}</div>
           </div>
-          <div class="dmr"><div class="dm-val g">1.25×</div><div class="dm-stat">✅</div></div>
+          <div class="dmr"><div class="dm-val g">{{现金含量值}}</div><div class="dm-stat">{{现金含量评级}}</div></div>
         </div>
       </div>
 
@@ -1282,23 +1281,23 @@
         <div class="cl-title">📋 红利低波核心检查项</div>
         <div class="cl-item pass">
           <span class="cl-icon">✅</span>
-          <span class="cl-text">连续多年分红且每股股利从未减少？<strong> — 12年连续，逐年增长</strong></span>
+          <span class="cl-text">连续多年分红且每股股利从未减少？<strong> — {{分红记录结论}}</strong></span>
         </div>
         <div class="cl-item pass">
           <span class="cl-icon">✅</span>
-          <span class="cl-text">股息率高于国债收益率（2.5%）？<strong> — 3.8% ＞ 2.5%，超出 +130bp</strong></span>
+          <span class="cl-text">股息率高于国债收益率（2.5%）？<strong> — {{股息率vs国债结论}}</strong></span>
         </div>
         <div class="cl-item pass">
           <span class="cl-icon">✅</span>
-          <span class="cl-text">波动率低于行业平均水平？<strong> — 18%，低于公用事业均值20%</strong></span>
+          <span class="cl-text">波动率低于行业平均水平？<strong> — {{波动率vs均值结论}}</strong></span>
         </div>
         <div class="cl-item pass">
           <span class="cl-icon">✅</span>
-          <span class="cl-text">红利支付率处于40–70%健康区间？<strong> — 65%，黄金区间内</strong></span>
+          <span class="cl-text">红利支付率处于40–75%健康区间？<strong> — {{派息率结论}}</strong></span>
         </div>
         <div class="cl-item pass">
           <span class="cl-icon">✅</span>
-          <span class="cl-text">审计意见标准无保留？<strong> — 是，审计干净，财报可信</strong></span>
+          <span class="cl-text">审计意见标准无保留？<strong> — {{审计结论}}</strong></span>
         </div>
       </div>
 
@@ -1306,8 +1305,8 @@
       <div class="concl">
         <span class="concl-icon">🎯</span>
         <div>
-          <strong>攒股收息结论：强烈推荐候选标的</strong><br>
-          在公用事业行业维度下，全部5项红利低波核心检查均通过。股息率3.8%显著高于无风险利率，分红连续12年且逐年增长，现金流质量高，低波动适合长期持有——符合"红利低波攒股收息"策略的优质标的。
+          <strong>攒股收息结论：{{收息结论标题}}</strong><br>
+          {{行业}}维度下，{{收息结论详细}}
         </div>
       </div>
 
@@ -1316,20 +1315,20 @@
         <div class="risk-title">⚠️ 重点关注风险提示</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <div class="risk-col-item">
-            <div class="risk-col-title">📊 资产负债率偏高</div>
-            <div class="risk-col-body">资产负债率62%处于可接受区间上端，市场利率上行将增加利息压力，建议关注债务到期结构与再融资能力。</div>
+            <div class="risk-col-title">{{风险1标题}}</div>
+            <div class="risk-col-body">{{风险1内容}}</div>
           </div>
           <div class="risk-col-item">
-            <div class="risk-col-title">💧 水文气候波动</div>
-            <div class="risk-col-body">水力发电受水文气候影响，极端干旱年份发电量可能下降10–20%，影响当年利润与分红预期。建议每年汛期前关注水文预报。</div>
+            <div class="risk-col-title">{{风险2标题}}</div>
+            <div class="risk-col-body">{{风险2内容}}</div>
           </div>
           <div class="risk-col-item">
-            <div class="risk-col-title">⚡ 电价政策风险</div>
-            <div class="risk-col-body">公用事业电价受政府管制，电力市场化改革进展可能影响长期营收天花板，需长期跟踪相关政策动向。</div>
+            <div class="risk-col-title">{{风险3标题}}</div>
+            <div class="risk-col-body">{{风险3内容}}</div>
           </div>
           <div class="risk-col-item" style="border-color:rgba(34,197,94,0.18);background:rgba(34,197,94,0.04);">
-            <div class="risk-col-title" style="color:var(--green);">✅ 无重大风险项</div>
-            <div class="risk-col-body" style="color:#86EFAC;">无ST风险 · 无大股东减持记录 · 无证监会处罚 · 审计意见干净，治理结构稳定。</div>
+            <div class="risk-col-title" style="color:var(--green);">{{风险4标题}}</div>
+            <div class="risk-col-body" style="color:#86EFAC;">{{风险4内容}}</div>
           </div>
         </div>
       </div>
